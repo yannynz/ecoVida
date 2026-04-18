@@ -59,6 +59,15 @@ Entregar uma plataforma completa e inteligivel para deteccao de residuos em imag
 - CORS aberto e sem protecao de sessao (`backend/app/main.py:12-18`).
 - Dataset com 30 classes e frontend simples assumindo 4 categorias finais (`data.yaml:1-35`, `frontend/frontend-simple/camera.html:41-47`).
 
+Decisao fechada na Fase 0:
+
+- a taxonomia canonica do reconhecimento passa a ser a taxonomia de 30 classes do dataset;
+- agrupamentos de reciclabilidade passam a ser derivados, nao canonicos.
+
+Referencia:
+
+- `docs/PHASE0_DECISIONS.md`
+
 ### 4.2 Estado Alvo
 
 - Nova `index` publica centralizando apresentacao, login e registro.
@@ -451,6 +460,11 @@ Referencia externa: https://docs.docker.com/compose/how-tos/startup-order/
 ### 12.2 Regra de Dominio Crtica
 
 A taxonomia de classes do modelo e a taxonomia exibida ao usuario precisam ser unificadas. Hoje ha desalinhamento entre `data.yaml:1-35` e a UX do frontend simples (`frontend/frontend-simple/camera.html:41-47`).
+
+Decisao atual:
+
+- classes do modelo = fonte primaria de verdade;
+- categorias agregadas = camada secundaria futura.
 
 ## 13. Riscos e Restricoes
 

@@ -4,14 +4,13 @@
 
 - `docs/HOME.md`: resumo e entrada principal
 - `docs/FRONTEND_PARTNER_GUIDE.md`: handoff do parceiro de frontend
+- `docs/PHASE0_DECISIONS.md`: decisoes fechadas da fase 0
 - `PRD.md`: requisitos de produto
 - `SDS.md`: desenho tecnico e arquitetura
 - `IMPLEMENTATION_PLAN.md`: plano faseado de execucao
 - `README.md`: resumo curto e comando do validador
 
 ## Baseline Atual do Projeto
-
-### Camada Web na Raiz
 
 ### Camada Web Legada
 
@@ -43,6 +42,22 @@
 - `data.yaml`
 - `images/`
 - `labels/`
+
+### Infra e Estrutura Minima Criadas
+
+- `infra/compose/`
+- `infra/db/`
+- `infra/scripts/`
+- `storage/uploads/`
+- `storage/annotated/`
+- `storage/reports/`
+- `storage/models/`
+- `tests/backend/unit/`
+- `tests/backend/integration/`
+- `tests/frontend/unit/`
+- `tests/frontend/integration/`
+- `tests/e2e/`
+- `tests/smoke/`
 
 ## Transicao Arquitetural
 

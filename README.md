@@ -7,6 +7,7 @@ Arquivos principais:
 - `docs/HOME.md`
 - `docs/INDEX.md`
 - `docs/FRONTEND_PARTNER_GUIDE.md`
+- `docs/PHASE0_DECISIONS.md`
 - `docs/TEST_STRATEGY.md`
 - `docs/PHASE_REPORT_TEMPLATE.md`
 - `PRD.md`
@@ -32,6 +33,7 @@ Camada documental:
 - `docs/HOME.md`: ponto de entrada narrativo
 - `docs/INDEX.md`: indice navegavel e mapa do projeto
 - `docs/FRONTEND_PARTNER_GUIDE.md`: escopo, responsabilidades e testes do parceiro de frontend
+- `docs/PHASE0_DECISIONS.md`: decisoes fechadas de dominio e baseline
 - `docs/TEST_STRATEGY.md`: estrategia obrigatoria de testes
 - `docs/PHASE_REPORT_TEMPLATE.md`: template de relatorio por fase
 - `docs/reports/`: relatorios de execucao por fase

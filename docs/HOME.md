@@ -52,6 +52,7 @@ Referencias:
 - `PRD.md`
 - `SDS.md`
 - `IMPLEMENTATION_PLAN.md`
+- `docs/PHASE0_DECISIONS.md`
 
 ## Navegacao Recomendada
 
@@ -59,7 +60,8 @@ Referencias:
 2. Leia `PRD.md` para entender o produto alvo.
 3. Leia `SDS.md` para entender a arquitetura alvo e a baseline atual.
 4. Leia `IMPLEMENTATION_PLAN.md` para ver a ordem exata de implementacao.
-5. Leia `docs/FRONTEND_PARTNER_GUIDE.md` para o escopo operacional do parceiro de frontend.
+5. Leia `docs/PHASE0_DECISIONS.md` para as decisoes ja fechadas de dominio.
+6. Leia `docs/FRONTEND_PARTNER_GUIDE.md` para o escopo operacional do parceiro de frontend.
 
 ## Estado da Home e da Index
 

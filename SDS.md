@@ -62,6 +62,15 @@ O historico atual e apenas local no navegador (`frontend/frontend-simple/js/api.
 - `backend/models/best.pt` e o peso customizado preferencial.
 - `backend/app/yolov8n.pt` e o fallback.
 
+Decisao fechada na Fase 0:
+
+- `data.yaml` passa a usar `path: .` para compatibilidade com treino local no repositorio;
+- a taxonomia de 30 classes e a taxonomia canonica de inferencia.
+
+Referencia:
+
+- `docs/PHASE0_DECISIONS.md`
+
 ## 3. Principais Problemas Tecnicos da Baseline
 
 ### 3.1 Produto e codigo estao desalinhados
@@ -79,6 +88,11 @@ Nao ha banco, migracoes nem armazenamento duravel do historico do usuario.
 ### 3.4 Dominio inconsistente
 
 O dataset aponta 30 classes, enquanto a UX atual simplifica em 4 categorias fixas.
+
+A inconsistencia foi tratada como decisao de fase:
+
+- manter 30 classes como verdade primaria do modelo;
+- tratar categorias de reciclabilidade como derivacao futura.
 
 ### 3.5 Empacotamento insuficiente
 

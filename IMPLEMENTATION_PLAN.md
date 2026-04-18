@@ -541,6 +541,7 @@ Remover ambiguidades antes de codificar.
 - decisao de taxonomia;
 - decisao de frontend oficial;
 - inventario de reaproveitamento.
+- `docs/PHASE0_DECISIONS.md`
 
 ### Testes e Validacao
 
@@ -597,6 +598,7 @@ Preparar o monorepo para backend, frontend, infraestrutura e scripts.
 - nova estrutura de diretorios;
 - convencoes de nomenclatura;
 - base de scripts de automacao.
+- validadores estruturais e de contrato do dataset.
 
 ### Testes e Validacao
 

@@ -13,6 +13,7 @@ REQUIRED_FILES = [
     ROOT / "docs" / "HOME.md",
     ROOT / "docs" / "INDEX.md",
     ROOT / "docs" / "FRONTEND_PARTNER_GUIDE.md",
+    ROOT / "docs" / "PHASE0_DECISIONS.md",
     ROOT / "docs" / "TEST_STRATEGY.md",
     ROOT / "docs" / "PHASE_REPORT_TEMPLATE.md",
     ROOT / "PRD.md",
@@ -89,6 +90,13 @@ REQUIRED_KEYWORDS = {
         "relatorios",
         "testes",
         "reports",
+    ],
+    "PHASE0_DECISIONS.md": [
+        "taxonomia",
+        "30 classes",
+        "frontend oficial",
+        "reaproveitamento",
+        "dataset",
     ],
     "TEST_STRATEGY.md": [
         "unitario",

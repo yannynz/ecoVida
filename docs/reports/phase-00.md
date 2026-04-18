@@ -10,19 +10,35 @@ Saneamento de dominio e baseline.
 
 ## Escopo Implementado
 
-Pendente de execucao.
+- definicao da taxonomia canonica em 30 classes do dataset;
+- definicao de que categorias de reciclabilidade serao derivadas e nao canonicas;
+- definicao do frontend oficial em `frontend/src/`;
+- inventario de artefatos reaproveitaveis;
+- revisao de consistencia do dataset local;
+- normalizacao de `data.yaml` para `path: .`;
+- criacao do documento `docs/PHASE0_DECISIONS.md`;
+- criacao do validador de contrato do dataset.
 
 ## Arquivos Criados
 
-Pendente de execucao.
+- `docs/PHASE0_DECISIONS.md`
+- `scripts/validate_dataset_contract.py`
+- `tests/backend/unit/test_dataset_contract.py`
 
 ## Arquivos Alterados
 
-Pendente de execucao.
+- `data.yaml`
+- `README.md`
+- `docs/HOME.md`
+- `docs/INDEX.md`
+- `PRD.md`
+- `SDS.md`
+- `IMPLEMENTATION_PLAN.md`
+- `scripts/validate_docs.py`
 
 ## Dependencias Introduzidas
 
-Pendente de execucao.
+Nenhuma dependencia externa nova foi introduzida nesta fase.
 
 ## Endpoints Criados ou Alterados
 
@@ -30,32 +46,83 @@ Nao aplicavel nesta fase, salvo definicoes documentais.
 
 ## Testes Unitarios Executados
 
-Pendente de execucao.
+Comando:
+
+```bash
+python3 -m unittest discover -s tests -p 'test_*.py' -v
+```
+
+Escopo coberto nesta fase:
+
+- `tests/backend/unit/test_dataset_contract.py`
+
+Resultado:
+
+- verde
 
 ## Testes de Integracao Executados
 
-Pendente de execucao.
+Comandos:
+
+```bash
+python3 scripts/validate_dataset_contract.py
+python3 -m unittest discover -s tests -p 'test_*.py' -v
+```
+
+Escopo coberto:
+
+- execucao do validador de contrato do dataset
+
+Resultado:
+
+- verde
 
 ## Testes E2E Executados
 
-Pendente de execucao.
+Comando:
+
+```bash
+python3 scripts/run_phase01_acceptance.py
+```
+
+Justificativa:
+
+- para estas fases sem fluxo de produto navegavel novo, o E2E aplicavel foi a validacao ponta a ponta de documentacao + contrato do dataset + estrutura minima do repositorio.
+
+Resultado:
+
+- verde
 
 ## Smoke Tests Executados
 
-Pendente de execucao.
+Comando:
+
+```bash
+python3 scripts/validate_docs.py
+```
+
+Resultado:
+
+- verde
 
 ## Evidencias
 
-Pendente de execucao.
+- `data.yaml` com `path: .`
+- `docs/PHASE0_DECISIONS.md`
+- saida verde de `python3 scripts/validate_dataset_contract.py`
+- saida verde da suite `python3 -m unittest discover -s tests -p 'test_*.py' -v`
 
 ## Pendencias
 
-Pendente de execucao.
+- mapeamento derivado de reciclabilidade ainda nao implementado
+- treino automatizado ainda nao implementado
+- frontend oficial ainda nao implementado
 
 ## Riscos Remanescentes
 
-Pendente de execucao.
+- a taxonomia de 30 classes ainda precisa ser validada contra o modelo final treinado
+- a UX futura precisara traduzir a taxonomia tecnica sem perder fidelidade
 
 ## Decisao de Aceite
 
-Pendente de execucao.
+Aprovado.

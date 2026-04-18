@@ -30,6 +30,6 @@ names:
 - Pasta
 - Pastry
 nc: 30
-path: /kaggle/input/household-trash-recycling-dataset
+path: .
 train: images/train
 val: images/val
