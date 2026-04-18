@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Vida - Home</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="stylehome.css">
+    <style>
+        /* Adicione isso ao seu CSS para esconder a tela de upload inicialmente */
+        #tela-upload {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1 class="titulo">Eco Vida</h1>
+        
+        <div id="tela-home">
+            <p class="descricao">
+                Nosso site vê a melhor forma de podermos analisar uma imagem e gerar relatórios para nos dizer quantos resíduos recicláveis há na foto que fizemos o upload.
+            </p>
+
+            <div class="container-botoes">
+                <button class="botao" onclick="irParaUpload()">UPLOAD DA IMAGEM</button>
+                <button class="botao">HISTÓRICO DE ANÁLISES</button>
+            </div>
+        </div>
+
+        <div id="tela-upload">
+            <p class="descricao">Selecione o arquivo para análise:</p>
+            
+            <div class="container-botoes">
+                <input type="file" id="input-foto" style="display: none;">
+                <button class="botao" onclick="document.getElementById('input-foto').click()">SELECIONAR ARQUIVO</button>
+                <button class="botao" style="background-color: #2e7d32;">ENVIAR AGORA</button>
+                <button class="botao" onclick="voltarParaHome()" style="background-color: #888; margin-top: 10px;">VOLTAR</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function irParaUpload() {
+            document.getElementById('tela-home').style.display = 'none';
+            document.getElementById('tela-upload').style.display = 'block';
+        }
+
+        function voltarParaHome() {
+            document.getElementById('tela-home').style.display = 'block';
+            document.getElementById('tela-upload').style.display = 'none';
+        }
+    </script>
+
+</body>
+</html>
