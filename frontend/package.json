@@ -1,0 +1,13 @@
+{
+  "name": "eco-vida-webapp",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "scripts": {
+    "start": "serve -s dist",
+    "build": "echo 'Build locally with Vite or CRA - this is a template'"
+  }
+}

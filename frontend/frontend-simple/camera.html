@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8"/>
+  <title>ECO Vida – Câmera</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <style>
+    :root{ --border:#e5e7eb; --muted:#6b7280; --primary:#2563eb }
+    body{margin:0;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:#f5f7fb}
+    .container{max-width:980px;margin:24px auto;padding:0 16px}
+    h1{font-size:20px;margin:0 0 10px 0}
+    .row{display:grid;grid-template-columns:1fr 360px;gap:16px}
+    @media (max-width:900px){.row{grid-template-columns:1fr}}
+    .card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px}
+    video, img{width:100%;border-radius:10px;background:#000}
+    .btn{padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:#fff;cursor:pointer}
+    .btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .toolbar{display:flex;gap:8px;margin:10px 0}
+    .muted{color:var(--muted);font-size:12px}
+    .spinner{display:none;margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Capturar pela câmera</h1>
+    <div class="row">
+      <div class="card">
+        <video id="video" autoplay playsinline muted></video>
+        <img id="preview" style="display:none" alt="Prévia" />
+        <div class="toolbar">
+          <button class="btn" id="btnStart">Ligar Câmera</button>
+          <button class="btn" id="btnStop" disabled>Desligar Câmera</button>
+          <button class="btn primary" id="btnShot" disabled>Tirar Foto</button>
+          <a class="btn" href="./index.html">Voltar</a>
+        </div>
+        <div id="loading" class="spinner">Processando...</div>
+        <div class="muted">Ao tirar a foto, ela é enviada automaticamente para análise.</div>
+      </div>
+
+      <div class="card">
+        <h3>Totais detectados</h3>
+        <ul style="list-style:none;padding-left:0">
+          <li>📘 Papel: <strong id="c_papel">0</strong></li>
+          <li>🟥 Plástico: <strong id="c_plastico">0</strong></li>
+          <li>🟩 Vidro: <strong id="c_vidro">0</strong></li>
+          <li>🟨 Metal: <strong id="c_metal">0</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="canvas" style="display:none"></canvas>
+  <script src="./js/api.js"></script>
+  <script>
+    const video = document.getElementById('video');
+    const preview = document.getElementById('preview');
+    const canvas = document.getElementById('canvas');
+    const btnStart = document.getElementById('btnStart');
+    const btnStop  = document.getElementById('btnStop');
+    const btnShot  = document.getElementById('btnShot');
+    const loading  = document.getElementById('loading');
+
+    let stream;
+
+    btnStart.onclick = async ()=>{
+      try{
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        video.srcObject = stream;
+        video.style.display = 'block';
+        preview.style.display = 'none';
+        btnShot.disabled = false;
+        btnStop.disabled = false;
+        btnStart.disabled = true;
+      }catch(e){ alert('Não foi possível acessar a câmera.'); }
+    };
+
+    btnStop.onclick = ()=>{
+      if(stream){
+        stream.getTracks().forEach(t=>t.stop());
+        stream = null;
+      }
+      video.srcObject = null;
+      btnStart.disabled = false;
+      btnStop.disabled = true;
+      btnShot.disabled = true;
+    };
+
+    btnShot.onclick = async ()=>{
+      if(!stream) return;
+      const w = video.videoWidth, h = video.videoHeight;
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, w, h);
+
+      // converte para blob e envia
+      loading.style.display = 'block';
+      canvas.toBlob(async (blob)=>{
+        try{
+          const { ok, json, error } = await apiDetect(blob);
+          loading.style.display = 'none';
+          if(!ok){ alert(error || 'Falha no /detect'); return; }
+
+          // mostra anotada
+          preview.src = json.annotated_image_base64;
+          preview.style.display = 'block';
+          video.style.display = 'none';
+
+          // atualiza contadores e salva no histórico
+          updateCounters(json.counts);
+          saveHistory(json.counts, json.annotated_image_base64);
+        }catch(e){
+          loading.style.display = 'none';
+          alert('Erro: '+e.message);
+        }
+      }, 'image/jpeg', 0.9);
+    };
+
+    function updateCounters(counts){
+      document.getElementById('c_papel').innerText    = counts?.papel ?? 0;
+      document.getElementById('c_plastico').innerText = counts?.plastico ?? 0;
+      document.getElementById('c_vidro').innerText    = counts?.vidro ?? 0;
+      document.getElementById('c_metal').innerText    = counts?.metal ?? 0;
+    }
+  </script>
+</body>
+</html>

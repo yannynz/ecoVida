@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8"/>
+  <title>ECO Vida – Histórico</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <style>
+    :root{ --border:#e5e7eb }
+    body{margin:0;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:#f5f7fb}
+    .container{max-width:980px;margin:24px auto;padding:0 16px}
+    .card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px}
+    .row{display:flex;gap:12px;align-items:flex-start}
+    img{width:180px;border-radius:8px;border:1px solid var(--border)}
+    .btn{padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:#fff;cursor:pointer}
+  </style>
+  <!-- jsPDF para exportar PDF -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h1>Histórico de Análises</h1>
+    <div id="list"></div>
+    <a class="btn" href="./index.html">Voltar</a>
+  </div>
+
+  <script src="./js/api.js"></script>
+  <script>
+    const list = document.getElementById('list');
+    const items = loadHistory(); // vem do api.js
+
+    if(items.length === 0){
+      list.innerHTML = '<div class="card">Sem análises ainda.</div>';
+    }else{
+      items.forEach((it, idx)=>{
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `
+          <div class="row">
+            <img src="${it.image}" alt="result"/>
+            <div>
+              <div><strong>Solicitação:</strong> ${new Date(it.ts).toLocaleString('pt-BR')}</div>
+              <div><strong>Resultados:</strong>
+                Papel ${it.counts.papel||0}, Plástico ${it.counts.plastico||0},
+                Vidro ${it.counts.vidro||0}, Metal ${it.counts.metal||0}
+              </div>
+              <div style="margin-top:8px">
+                <button class="btn" onclick="exportPDF(${idx})">Export PDF</button>
+                <button class="btn" onclick="removeOne(${idx})">Remover</button>
+              </div>
+            </div>
+          </div>`;
+        list.appendChild(div);
+      });
+    }
+
+    function removeOne(i){
+      const arr = loadHistory();
+      arr.splice(i,1);
+      saveHistoryArray(arr);
+      location.reload();
+    }
+
+    async function exportPDF(i){
+      const arr = loadHistory();
+      const it = arr[i];
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+
+      doc.setFontSize(16);
+      doc.text('Relatório ECO Vida', 40, 40);
+      doc.setFontSize(11);
+      doc.text('Data: ' + new Date(it.ts).toLocaleString('pt-BR'), 40, 60);
+
+      // imagem
+      doc.addImage(it.image, 'JPEG', 40, 80, 350, 260);
+
+      // contagens
+      const y = 360;
+      doc.text('Resultados:', 40, y);
+      doc.text(`Papel: ${it.counts.papel||0}`, 40, y+20);
+      doc.text(`Plástico: ${it.counts.plastico||0}`, 40, y+40);
+      doc.text(`Vidro: ${it.counts.vidro||0}`, 40, y+60);
+      doc.text(`Metal: ${it.counts.metal||0}`, 40, y+80);
+
+      doc.save('eco-vida-relatorio.pdf');
+    }
+  </script>
+</body>
+</html>

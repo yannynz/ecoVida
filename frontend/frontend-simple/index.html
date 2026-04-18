@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8"/>
+  <title>ECO Vida – Início</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <style>
+    :root { --bg:#f5f7fb; --card:#fff; --text:#1f2937; --muted:#6b7280; --border:#e5e7eb; --primary:#2563eb; }
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    .container{max-width:980px;margin:32px auto;padding:0 16px}
+    h1{font-size:24px;margin:0 0 12px 0}
+    p{color:var(--muted);margin:0 0 20px 0}
+    .grid{display:grid;gap:16px;grid-template-columns:repeat(3,1fr)}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+    .card h3{margin:0 0 8px 0}
+    .btn{display:inline-block;margin-top:10px;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:#fff;cursor:pointer}
+    .btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Bem-vindo ao ECO Vida</h1>
+    <p>Escolha uma opção para começar.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Tirar Foto</h3>
+        <p>Use a câmera do seu dispositivo para capturar uma imagem e analisar automaticamente.</p>
+        <a class="btn primary" href="./camera.html">Ir para a Câmera</a>
+      </div>
+
+      <div class="card">
+        <h3>Análise de Imagem / Subir Foto</h3>
+        <p>Envie uma imagem do seu computador/celular e veja o resultado com as cores CONAMA.</p>
+        <a class="btn primary" href="./upload.html">Ir para Upload</a>
+      </div>
+
+      <div class="card">
+        <h3>Histórico de Usuário</h3>
+        <p>Revise análises anteriores, veja resultados e exporte em PDF.</p>
+        <button class="btn" id="openLogin">Abrir (login rápido)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal simples de login -->
+  <dialog id="loginModal" style="border:none;border-radius:12px;padding:20px;max-width:360px;width:100%;">
+    <form method="dialog">
+      <h3>Entrar</h3>
+      <label>Email</label><br/>
+      <input type="email" id="email" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:8px;margin:6px 0 12px 0" required /><br/>
+      <label>Senha</label><br/>
+      <input type="password" id="password" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:8px;margin:6px 0 12px 0" required /><br/>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+        <button class="btn" value="cancel">Cancelar</button>
+        <button class="btn primary" id="doLogin" value="default">Entrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const dlg = document.getElementById('loginModal');
+    document.getElementById('openLogin').onclick = ()=> dlg.showModal();
+    document.getElementById('doLogin').onclick = (e)=>{
+      e.preventDefault();
+      // login fake só para navegação
+      const email = document.getElementById('email').value.trim();
+      const pass  = document.getElementById('password').value.trim();
+      if(!email || !pass){ alert('Preencha email e senha.'); return; }
+      dlg.close();
+      location.href = './history.html';
+    }
+  </script>
+</body>
+</html>

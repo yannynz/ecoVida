@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="login-container">
+    <h2>Login</h2>
+
+    <form id="formLogin">
+      
+      <div class="input-group">
+        <label>Email</label>
+        <input type="email" placeholder="Digite seu email" required>
+      </div>
+
+      <div class="input-group">
+        <label>Senha</label>
+        <input type="password" placeholder="Digite sua senha" required>
+      </div>
+
+      <button type="submit">Entrar</button>
+    </form>
+
+    <div class="footer">
+      <p>Não tem conta? <a href="telaCadastro.html">Cadastrar</a></p>  
+    </div>
+
+    <p id="erro" style="color:red;"></p>
+  </div>
+
+  <script>
+    document.getElementById("formLogin").addEventListener("submit", login);
+
+    async function login(event) {
+      event.preventDefault();
+
+      const inputs = document.querySelectorAll("input");
+
+      const email = inputs[0].value;
+      const senha = inputs[1].value;
+
+      const erro = document.getElementById("erro");
+      erro.innerText = "";
+
+      const resposta = await fetch("http://127.0.0.1:5000/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          email: email,
+          senha: senha
+        })
+      });
+
+      const resultado = await resposta.json();
+
+      if (resultado.mensagem) {
+        localStorage.setItem("usuario", email);
+
+        setTimeout(() => {
+          window.location.replace("home.html");
+        }, 100);
+      } else {
+        erro.innerText = resultado.erro;
+      }
+    }
+  </script>
+
+</body>
+</html>
