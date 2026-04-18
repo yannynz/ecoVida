@@ -42,6 +42,11 @@ O alvo definido na documentacao e uma plataforma unificada com:
 - treino inicial automatico do modelo;
 - testes e relatorio de validacao obrigatorios.
 
+Neste momento, o projeto passa a ter duas trilhas de execucao:
+
+- trilha frontend, a cargo do parceiro;
+- trilha backend/dados/infra/treino, a cargo desta trilha principal.
+
 Referencias:
 
 - `PRD.md`
@@ -54,6 +59,7 @@ Referencias:
 2. Leia `PRD.md` para entender o produto alvo.
 3. Leia `SDS.md` para entender a arquitetura alvo e a baseline atual.
 4. Leia `IMPLEMENTATION_PLAN.md` para ver a ordem exata de implementacao.
+5. Leia `docs/FRONTEND_PARTNER_GUIDE.md` para o escopo operacional do parceiro de frontend.
 
 ## Estado da Home e da Index
 

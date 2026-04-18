@@ -3,6 +3,7 @@
 ## Documentos Centrais
 
 - `docs/HOME.md`: resumo e entrada principal
+- `docs/FRONTEND_PARTNER_GUIDE.md`: handoff do parceiro de frontend
 - `PRD.md`: requisitos de produto
 - `SDS.md`: desenho tecnico e arquitetura
 - `IMPLEMENTATION_PLAN.md`: plano faseado de execucao
@@ -78,6 +79,32 @@ Responsabilidades alvo:
 - mostrar onboarding pendente ou concluido;
 - listar atalhos para nova analise, historico e relatorios;
 - resumir atividade recente do usuario.
+
+## Divisao de Responsabilidades
+
+### Parceiro de Frontend
+
+- SPA oficial
+- nova index
+- nova home/dashboard
+- onboarding
+- analise no cliente
+- historico
+- detalhe
+- download de relatorios
+- testes frontend
+- relatorios das fases de frontend
+
+### Trilha Principal
+
+- backend
+- autenticacao server-side
+- banco e migracoes
+- persistencia
+- treino
+- compose
+- storage
+- validacao operacional
 
 ## Referencias de Codigo da Baseline
 

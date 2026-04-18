@@ -97,6 +97,32 @@ Arquitetura alvo proposta:
 5. Volumes compartilhados para artefatos do modelo e arquivos gerados.
 6. Docker Compose como orquestrador unico.
 
+## 4.4 Divisao de Execucao do Projeto
+
+### Trilha do Parceiro de Frontend
+
+Responsavel por:
+
+- `frontend/src/pages/*`
+- `frontend/src/components/*`
+- `frontend/src/services/*`
+- `frontend/src/app/*`
+- `frontend/Dockerfile`
+- testes frontend
+- E2E dos fluxos de interface
+
+### Trilha Principal
+
+Responsavel por:
+
+- `backend/app/*`
+- `backend/migrations/*`
+- `infra/*`
+- `storage/*`
+- treino
+- compose
+- testes backend, integracao e smoke operacional
+
 ## 4.2 Servicos Compose Propostos
 
 ### `db`
@@ -385,6 +411,8 @@ Toda consulta autenticada deve filtrar por `user_id`.
 ## 7.1 Direcao Arquitetural
 
 O frontend alvo deve ser independente do frontend legado. A recomendacao e consolidar uma unica SPA em React com build moderno e roteamento.
+
+Essa trilha passa a ser atribuida formalmente ao parceiro de frontend, conforme `docs/FRONTEND_PARTNER_GUIDE.md`.
 
 Inspiracao util do projeto `firebase-web` consultado:
 

@@ -86,6 +86,10 @@ Precisa de conta, login, area pessoal, relatorios passados e onboarding somente 
 
 Precisa subir o sistema com um unico comando, validar arquitetura, autenticacao, persistencia, treino e cobertura documental.
 
+### 5.4 Parceiro de Frontend
+
+Precisa de um escopo claro de interface, contratos de API, obrigacoes de testes e relatorios, sem absorver responsabilidade por banco, treino, backend e infraestrutura total.
+
 ## 6. Escopo do Produto Alvo
 
 ### 6.1 Dentro do Escopo
@@ -105,6 +109,33 @@ Precisa subir o sistema com um unico comando, validar arquitetura, autenticacao,
 - Treino automatico na primeira subida.
 - Validacao documental automatizada.
 - Testes tecnicos obrigatorios e relatorio de validacao por entrega.
+
+## 6.3 Divisao de Responsabilidades
+
+### Trilha do Parceiro de Frontend
+
+- nova `index`
+- nova `home`
+- login/registro na interface
+- onboarding
+- dashboard
+- nova analise no cliente
+- historico
+- detalhe da analise
+- download de relatorios
+- testes frontend
+- relatorios de fase de frontend
+
+### Trilha Principal do Projeto
+
+- backend FastAPI
+- banco e migracoes
+- JWT server-side
+- persistencia de analises e relatorios
+- treino do modelo
+- compose
+- storage
+- validacao integrada da stack
 - Relatorio formal por fase com escopo, arquivos alterados, testes executados, evidencias e riscos remanescentes.
 
 ### 6.2 Fora do Escopo Inicial

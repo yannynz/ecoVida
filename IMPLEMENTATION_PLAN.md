@@ -71,6 +71,35 @@ Este plano parte dos artefatos reais hoje presentes no repositorio:
 - `IMPLEMENTATION_PLAN.md`
 - `scripts/validate_docs.py`
 
+## 2.1.1 Divisao Formal de Execucao
+
+### Parceiro de Frontend
+
+Assume a implementacao de:
+
+- `frontend/src/pages/*`
+- `frontend/src/components/*`
+- `frontend/src/services/*`
+- `frontend/src/app/*`
+- `frontend/Dockerfile`
+- testes frontend
+- E2E de fluxos centrados na interface
+- relatorios de fase com impacto em frontend
+
+### Trilha Principal
+
+Mantem a responsabilidade sobre:
+
+- backend
+- banco
+- autenticacao server-side
+- analise e relatorios no backend
+- treino do modelo
+- compose
+- storage
+- smoke operacional
+- validacao integrada
+
 ## 2.2 Estrutura Alvo de Pastas e Arquivos
 
 Estrutura recomendada para a implementacao final:
@@ -792,6 +821,10 @@ Criar a area inicial do usuario e o tutorial de primeiro uso.
 
 Substituir o frontend atual por uma SPA independente limpa e intuitiva.
 
+### Responsavel Primario
+
+Parceiro de frontend.
+
 ### Tarefas
 
 1. Definir stack final do frontend.
@@ -859,6 +892,7 @@ Substituir o frontend atual por uma SPA independente limpa e intuitiva.
 - frontend oficial;
 - remocao do papel central do frontend legado;
 - dockerizacao propria do frontend.
+- relatorio da fase preenchido pelo parceiro.
 
 ### Testes e Validacao
 
@@ -878,6 +912,11 @@ Substituir o frontend atual por uma SPA independente limpa e intuitiva.
 ### Objetivo
 
 Transformar a inferencia atual em caso de uso autenticado persistido.
+
+### Responsabilidade Compartilhada
+
+- parceiro: telas, fluxo de envio, consumo de contrato e detalhe;
+- trilha principal: backend, persistencia, storage e inferencia.
 
 ### Tarefas
 
@@ -956,6 +995,11 @@ Transformar a inferencia atual em caso de uso autenticado persistido.
 ### Objetivo
 
 Gerar e disponibilizar relatorios persistidos.
+
+### Responsabilidade Compartilhada
+
+- parceiro: consumo e download no frontend;
+- trilha principal: geracao, persistencia e autorizacao backend.
 
 ### Tarefas
 
@@ -1116,6 +1160,11 @@ Orquestrar a stack completa com um unico comando.
 
 Estabelecer cobertura minima confiavel.
 
+### Divisao
+
+- parceiro: unitarios e integracao de frontend, mais E2E de interface;
+- trilha principal: unitarios backend, integracao backend e smoke operacional.
+
 ### Tarefas
 
 1. Criar testes unitarios backend.
@@ -1257,6 +1306,7 @@ Validar o produto como incremento integravel e demonstravel.
 - depende de rotas HTTP do backend
 - depende de estrategia de sessao JWT
 - depende de definicao de UX de onboarding, dashboard, historico e relatorios
+- responsabilidade primaria do parceiro de frontend
 
 ### Infra
 
