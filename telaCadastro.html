@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Cadastro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="login-container">
+    <h2>Criar Conta</h2>
+
+    
+    <form id="formCadastro">
+
+      <div class="input-group">
+        <label>Nome</label>
+        <input type="text" placeholder="Digite seu nome" required>
+      </div>
+
+      <div class="input-group">
+        <label>Email</label>
+        <input type="email" placeholder="Digite seu email" required>
+      </div>
+
+      <div class="input-group">
+        <label>Senha</label>
+        <input type="password" placeholder="Crie uma senha" required>
+      </div>
+
+      <div class="input-group">
+        <label>Confirmar Senha</label>
+        <input type="password" placeholder="Confirme sua senha" required>
+      </div>
+
+      <button type="submit">Cadastrar</button>
+    </form>
+
+    <div class="footer">
+      <p>Já tem conta? <a href="index.html">Fazer login</a></p>
+    </div>
+
+    <p id="erro" style="color:red;"></p>
+  </div>
+
+  <script>
+    
+    document.getElementById("formCadastro").addEventListener("submit", cadastrar);
+
+    async function cadastrar(event) {
+      event.preventDefault();
+
+      const inputs = document.querySelectorAll("input");
+
+      const nome = inputs[0].value;
+      const email = inputs[1].value;
+      const senha = inputs[2].value;
+      const confirmarSenha = inputs[3].value;
+
+      const erro = document.getElementById("erro");
+      erro.innerText = "";
+
+      if (senha !== confirmarSenha) {
+        erro.innerText = "As senhas não coincidem";
+        return;
+      }
+
+      const data = {
+        nome: nome,
+        email: email,
+        senha: senha
+      };
+
+      const resposta = await fetch("http://127.0.0.1:5000/cadastro", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+      });
+
+      const resultado = await resposta.json();
+
+      if (resultado.mensagem) {
+        setTimeout(() => {
+        window.location.replace("index.html");
+        }, 100);
+      } else {
+        erro.innerText = resultado.erro;
+      }
+    }
+  </script>
+
+</body>
+</html>
