@@ -6,6 +6,8 @@ Arquivos principais:
 
 - `docs/HOME.md`
 - `docs/INDEX.md`
+- `docs/TEST_STRATEGY.md`
+- `docs/PHASE_REPORT_TEMPLATE.md`
 - `PRD.md`
 - `SDS.md`
 - `IMPLEMENTATION_PLAN.md`
@@ -28,6 +30,9 @@ Camada documental:
 
 - `docs/HOME.md`: ponto de entrada narrativo
 - `docs/INDEX.md`: indice navegavel e mapa do projeto
+- `docs/TEST_STRATEGY.md`: estrategia obrigatoria de testes
+- `docs/PHASE_REPORT_TEMPLATE.md`: template de relatorio por fase
+- `docs/reports/`: relatorios de execucao por fase
 - `PRD.md`: produto alvo
 - `SDS.md`: arquitetura e engenharia
 - `IMPLEMENTATION_PLAN.md`: execucao faseada

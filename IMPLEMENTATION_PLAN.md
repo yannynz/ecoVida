@@ -19,6 +19,467 @@ Ele tambem explicita:
 - O primeiro boot deve instalar dependencias e treinar o modelo quando nao houver artefato pronto.
 - A entrega final de cada fase deve conter testes executados e relatorio de validacao.
 
+## 2.1 Baseline Tecnica Considerada
+
+Este plano parte dos artefatos reais hoje presentes no repositorio:
+
+### Backend de Inferencia Atual
+
+- `backend/app/main.py`
+- `backend/app/model.py`
+- `backend/app/utils.py`
+- `backend/app/requirements.txt`
+- `backend/Dockerfile`
+
+### Frontend Atual
+
+- `frontend/index.html`
+- `frontend/package.json`
+- `frontend/src/main.jsx`
+- `frontend/src/App.jsx`
+- `frontend/src/CameraCapture.jsx`
+- `frontend/frontend-simple/index.html`
+- `frontend/frontend-simple/camera.html`
+- `frontend/frontend-simple/upload.html`
+- `frontend/frontend-simple/history.html`
+- `frontend/frontend-simple/js/api.js`
+
+### Baseline Legada
+
+- `legacy/flask-web/app.py`
+- `legacy/flask-web/database.py`
+- `legacy/flask-web/index.html`
+- `legacy/flask-web/home.html`
+- `legacy/flask-web/upload.html`
+- `legacy/flask-web/telaCadastro.html`
+
+### Dados e Artefatos
+
+- `data.yaml`
+- `images/`
+- `labels/`
+- `backend/models/best.pt`
+- `backend/app/yolov8n.pt`
+
+### Documentacao e Automacao
+
+- `README.md`
+- `docs/HOME.md`
+- `docs/INDEX.md`
+- `PRD.md`
+- `SDS.md`
+- `IMPLEMENTATION_PLAN.md`
+- `scripts/validate_docs.py`
+
+## 2.2 Estrutura Alvo de Pastas e Arquivos
+
+Estrutura recomendada para a implementacao final:
+
+```text
+.
+├── backend/
+│   ├── Dockerfile
+│   ├── requirements.txt
+│   ├── alembic.ini
+│   ├── migrations/
+│   └── app/
+│       ├── main.py
+│       ├── core/
+│       │   ├── config.py
+│       │   ├── security.py
+│       │   └── logging.py
+│       ├── db/
+│       │   ├── base.py
+│       │   ├── session.py
+│       │   └── models/
+│       │       ├── user.py
+│       │       ├── refresh_token.py
+│       │       ├── onboarding.py
+│       │       ├── analysis.py
+│       │       └── report.py
+│       ├── schemas/
+│       │   ├── auth.py
+│       │   ├── user.py
+│       │   ├── onboarding.py
+│       │   ├── analysis.py
+│       │   └── report.py
+│       ├── api/
+│       │   ├── deps.py
+│       │   └── routes/
+│       │       ├── auth.py
+│       │       ├── users.py
+│       │       ├── analyses.py
+│       │       ├── reports.py
+│       │       └── health.py
+│       ├── services/
+│       │   ├── auth_service.py
+│       │   ├── onboarding_service.py
+│       │   ├── analysis_service.py
+│       │   ├── report_service.py
+│       │   ├── file_storage_service.py
+│       │   └── model_service.py
+│       └── workers/
+│           └── training.py
+├── frontend/
+│   ├── Dockerfile
+│   ├── package.json
+│   ├── public/
+│   └── src/
+│       ├── main.jsx
+│       ├── app/
+│       │   ├── router.jsx
+│       │   └── providers.jsx
+│       ├── pages/
+│       │   ├── LandingPage.jsx
+│       │   ├── LoginPage.jsx
+│       │   ├── RegisterPage.jsx
+│       │   ├── OnboardingPage.jsx
+│       │   ├── DashboardPage.jsx
+│       │   ├── AnalyzePage.jsx
+│       │   ├── HistoryPage.jsx
+│       │   ├── AnalysisDetailsPage.jsx
+│       │   └── ProfilePage.jsx
+│       ├── components/
+│       ├── services/
+│       │   ├── http.js
+│       │   ├── auth.js
+│       │   ├── analyses.js
+│       │   └── reports.js
+│       ├── hooks/
+│       ├── domain/
+│       └── utils/
+├── infra/
+│   ├── compose/
+│   │   └── compose.yml
+│   ├── db/
+│   └── scripts/
+│       ├── wait_for_db.sh
+│       ├── bootstrap.sh
+│       └── train_model.sh
+├── storage/
+│   ├── uploads/
+│   ├── annotated/
+│   ├── reports/
+│   └── models/
+├── tests/
+│   ├── backend/
+│   ├── frontend/
+│   ├── integration/
+│   └── smoke/
+├── docs/
+├── scripts/
+└── legacy/
+```
+
+## 2.3 Dependencias Tecnicas Previstas
+
+### Backend
+
+Dependencias atuais observadas:
+
+- `fastapi`
+- `uvicorn[standard]`
+- `ultralytics`
+- `opencv-python-headless`
+- `numpy`
+- `pillow`
+
+Referencia: `backend/app/requirements.txt:1-6`
+
+Dependencias esperadas na arquitetura alvo:
+
+- framework HTTP e ASGI;
+- biblioteca ORM/migracoes;
+- biblioteca de hash de senha;
+- biblioteca JWT;
+- driver PostgreSQL;
+- camada de validacao de schemas;
+- dependencias atuais de visao computacional.
+
+### Frontend
+
+Dependencias atuais observadas:
+
+- `react`
+- `react-dom`
+
+Referencia: `frontend/package.json:5-12`
+
+Dependencias esperadas na arquitetura alvo:
+
+- roteamento;
+- cliente HTTP;
+- gerenciamento de sessao/token;
+- ferramental de build real;
+- ferramental de testes.
+
+### Infra
+
+Dependencias esperadas:
+
+- PostgreSQL;
+- Compose;
+- scripts shell ou Python para bootstrap;
+- volume persistente para artefatos.
+
+## 2.4 Regras de Organizacao de Codigo
+
+- Cada modulo deve ter responsabilidade unica.
+- Regras de dominio devem sair de handlers HTTP e ir para `services/` e `domain/`.
+- Persistencia deve ficar isolada de regras de negocio.
+- Frontend deve centralizar chamadas HTTP em `services/`.
+- Componentes visuais nao devem codificar chamadas diretas para URLs hardcoded.
+- Variaveis de ambiente devem substituir URLs e secrets estaticos.
+
+## 2.5 Regra de Qualidade e Validacao
+
+Nada pode ser escrito como "implementado e validado" sem:
+
+- teste unitario do bloco de logica criado ou alterado;
+- teste de integracao do contrato ou integracao impactada;
+- teste E2E do fluxo do usuario impactado, quando houver interface/fluxo navegavel;
+- registro disso em relatorio de fase.
+
+Se uma camada nao for aplicavel em uma fase, o relatorio deve justificar explicitamente por que ela nao se aplica.
+
+## 2.6 Estrutura Alvo de Testes
+
+Estrutura recomendada:
+
+```text
+tests/
+├── backend/
+│   ├── unit/
+│   │   ├── test_auth_service.py
+│   │   ├── test_onboarding_service.py
+│   │   ├── test_analysis_service.py
+│   │   ├── test_report_service.py
+│   │   └── test_model_service.py
+│   └── integration/
+│       ├── test_auth_routes.py
+│       ├── test_user_routes.py
+│       ├── test_analysis_routes.py
+│       ├── test_report_routes.py
+│       └── test_health_routes.py
+├── frontend/
+│   ├── unit/
+│   │   ├── LandingPage.test.jsx
+│   │   ├── LoginPage.test.jsx
+│   │   ├── RegisterPage.test.jsx
+│   │   ├── OnboardingPage.test.jsx
+│   │   ├── DashboardPage.test.jsx
+│   │   ├── AnalyzePage.test.jsx
+│   │   ├── HistoryPage.test.jsx
+│   │   └── AnalysisDetailsPage.test.jsx
+│   └── integration/
+│       ├── auth-flow.test.jsx
+│       ├── onboarding-flow.test.jsx
+│       ├── analysis-flow.test.jsx
+│       └── history-flow.test.jsx
+├── e2e/
+│   ├── auth.spec.ts
+│   ├── onboarding.spec.ts
+│   ├── analysis.spec.ts
+│   ├── history.spec.ts
+│   └── report-download.spec.ts
+└── smoke/
+    ├── test_compose_boot.py
+    ├── test_bootstrap.py
+    └── test_training_gate.py
+```
+
+## 2.7 Estrategia Real de Testes
+
+### Unitarios
+
+Objetivo:
+
+- validar regras isoladas sem depender de rede, browser real ou banco externo.
+
+Devem cobrir:
+
+- autenticacao;
+- transformacoes de dominio;
+- servicos de onboarding;
+- servicos de persistencia encapsulada;
+- montagem de relatorios;
+- logica de mapeamento de deteccoes.
+
+### Integracao
+
+Objetivo:
+
+- validar contratos reais entre camadas.
+
+Devem cobrir:
+
+- rotas HTTP;
+- banco e migracoes;
+- autenticacao JWT;
+- persistencia de analises;
+- geracao e acesso a relatorios;
+- integracao do frontend com API mockada ou ambiente controlado.
+
+### E2E
+
+Objetivo:
+
+- validar o comportamento do usuario no sistema rodando.
+
+Devem cobrir:
+
+- registro;
+- login;
+- onboarding;
+- criacao de analise;
+- visualizacao do historico;
+- download de relatorio.
+
+### Smoke / Operacional
+
+Objetivo:
+
+- validar boot, compose, healthchecks, migracoes e gating do treino inicial.
+
+## 2.8 Como Testar de Fato
+
+### Backend Unitario
+
+Executar suite isolada de servicos e utilitarios.
+
+Exemplos de escopo:
+
+- hash e verificacao de senha;
+- expiracao/assinatura de token;
+- normalizacao de payloads;
+- montagem de objetos de dominio.
+
+### Backend Integracao
+
+Subir banco de teste, aplicar migracoes e executar rotas reais.
+
+Fluxos minimos:
+
+- `POST /auth/register`
+- `POST /auth/login`
+- `GET /auth/me`
+- `GET /users/me/onboarding`
+- `POST /analyses`
+- `GET /analyses`
+- `GET /analyses/{analysis_id}`
+- `GET /analyses/{analysis_id}/report`
+
+### Frontend Unitario
+
+Renderizar paginas/componentes e validar:
+
+- estados de loading;
+- exibicao de erro;
+- protecao de rotas;
+- comportamento de componentes centrais.
+
+### Frontend Integracao
+
+Executar fluxos com cliente HTTP controlado.
+
+Fluxos minimos:
+
+- login e redirecionamento;
+- onboarding e conclusao;
+- criacao de analise;
+- lista de historico;
+- abertura do detalhe.
+
+### E2E
+
+Executar o sistema com Compose e testar ponta a ponta.
+
+Fluxos minimos obrigatorios:
+
+1. registro;
+2. login;
+3. onboarding;
+4. nova analise;
+5. historico;
+6. download do relatorio.
+
+### Smoke
+
+Executar:
+
+1. boot do Compose;
+2. readiness do banco;
+3. migracoes;
+4. gating do treino;
+5. readiness da API;
+6. disponibilidade do frontend.
+
+## 2.9 Matriz Operacional Arquivo x Fase x Teste
+
+| Arquivo/Pasta | Papel | Fase | Teste minimo obrigatorio |
+| --- | --- | --- | --- |
+| `backend/app/core/config.py` | configuracao e env | 3 | unitario |
+| `backend/app/core/security.py` | hash/JWT | 3 | unitario + integracao |
+| `backend/app/db/models/user.py` | modelo de usuario | 2 | integracao |
+| `backend/app/db/models/refresh_token.py` | sessao persistida | 2/3 | integracao |
+| `backend/app/db/models/onboarding.py` | estado de onboarding | 2/4 | integracao |
+| `backend/app/db/models/analysis.py` | persistencia de analise | 2/6 | integracao |
+| `backend/app/db/models/report.py` | persistencia de relatorio | 2/7 | integracao |
+| `backend/app/api/routes/auth.py` | endpoints de auth | 3 | integracao + E2E |
+| `backend/app/api/routes/users.py` | perfil/onboarding | 4 | integracao + E2E |
+| `backend/app/api/routes/analyses.py` | analises | 6 | integracao + E2E |
+| `backend/app/api/routes/reports.py` | relatorios | 7 | integracao + E2E |
+| `backend/app/services/auth_service.py` | regra auth | 3 | unitario |
+| `backend/app/services/onboarding_service.py` | regra onboarding | 4 | unitario |
+| `backend/app/services/analysis_service.py` | regra de analise | 6 | unitario + integracao |
+| `backend/app/services/report_service.py` | regra de relatorio | 7 | unitario + integracao |
+| `backend/app/services/model_service.py` | inferencia/modelo | 6 | unitario + integracao |
+| `backend/app/services/file_storage_service.py` | storage de artefatos | 6 | unitario + integracao |
+| `frontend/src/pages/LandingPage.jsx` | nova index | 5 | unitario + integracao + E2E |
+| `frontend/src/pages/LoginPage.jsx` | login | 5 | unitario + integracao + E2E |
+| `frontend/src/pages/RegisterPage.jsx` | cadastro | 5 | unitario + integracao + E2E |
+| `frontend/src/pages/OnboardingPage.jsx` | onboarding | 4/5 | unitario + integracao + E2E |
+| `frontend/src/pages/DashboardPage.jsx` | nova home | 4/5 | unitario + integracao + E2E |
+| `frontend/src/pages/AnalyzePage.jsx` | nova analise | 5/6 | unitario + integracao + E2E |
+| `frontend/src/pages/HistoryPage.jsx` | historico | 5/6 | unitario + integracao + E2E |
+| `frontend/src/pages/AnalysisDetailsPage.jsx` | detalhe | 5/6 | unitario + integracao + E2E |
+| `frontend/src/services/http.js` | cliente HTTP | 4/5 | unitario + integracao |
+| `frontend/src/services/auth.js` | sessao/auth client | 4/5 | unitario + integracao |
+| `frontend/src/services/analyses.js` | client de analises | 5/6 | unitario + integracao |
+| `frontend/src/services/reports.js` | client de relatorios | 5/7 | unitario + integracao |
+| `infra/compose/compose.yml` | orquestracao | 9 | smoke + E2E |
+| `infra/scripts/train_model.sh` | bootstrap de treino | 8 | smoke + integracao |
+| `backend/app/workers/training.py` | treino | 8 | unitario + smoke |
+| `scripts/validate_docs.py` | validacao documental | 11 | unitario/manual |
+
+## 2.10 Template Obrigatorio de Relatorio por Fase
+
+Todo incremento deve gerar um relatorio em:
+
+- `docs/reports/phase-00.md`
+- `docs/reports/phase-01.md`
+- ...
+
+Estrutura minima obrigatoria:
+
+1. fase;
+2. objetivo;
+3. escopo implementado;
+4. arquivos criados;
+5. arquivos alterados;
+6. dependencias introduzidas;
+7. endpoints criados ou alterados;
+8. testes unitarios executados;
+9. testes de integracao executados;
+10. testes E2E executados;
+11. testes smoke executados;
+12. comandos utilizados;
+13. resultados obtidos;
+14. evidencias;
+15. pendencias;
+16. riscos remanescentes;
+17. decisao de aceite da fase.
+
 ## 3. Definicao de Pronto Global
 
 O projeto sera considerado pronto quando:
@@ -54,7 +515,9 @@ Remover ambiguidades antes de codificar.
 
 ### Testes e Validacao
 
-- validacao manual de consistencia entre `data.yaml`, UX alvo e relatorios.
+- validacao manual de consistencia entre `data.yaml`, UX alvo e relatorios;
+- teste unitario para qualquer parser, mapper ou normalizador criado nesta fase;
+- relatorio `docs/reports/phase-00.md`.
 
 ## 5. Fase 1 - Reestruturacao de Repositorio
 
@@ -70,6 +533,35 @@ Preparar o monorepo para backend, frontend, infraestrutura e scripts.
 4. Adicionar pasta de testes por camada.
 5. Adicionar pasta de documentacao complementar se necessario.
 6. Organizar a navegacao documental com `docs/HOME.md` e `docs/INDEX.md`.
+7. Criar a estrutura alvo minima de backend, frontend, `infra/`, `storage/` e `tests/`.
+8. Definir quais arquivos atuais serao mantidos, movidos, refatorados ou aposentados.
+
+### Arquivos e Pastas Impactados
+
+#### Manter como baseline de referencia
+
+- `legacy/flask-web/*`
+- `frontend/frontend-simple/*`
+
+#### Refatorar
+
+- `backend/app/main.py`
+- `backend/app/model.py`
+- `backend/app/utils.py`
+- `frontend/src/*`
+- `frontend/package.json`
+
+#### Criar
+
+- `infra/compose/compose.yml`
+- `tests/backend/`
+- `tests/frontend/`
+- `tests/integration/`
+- `tests/smoke/`
+- `storage/uploads/`
+- `storage/annotated/`
+- `storage/reports/`
+- `storage/models/`
 
 ### Entregaveis
 
@@ -80,7 +572,9 @@ Preparar o monorepo para backend, frontend, infraestrutura e scripts.
 ### Testes e Validacao
 
 - validacao manual da nova arvore;
-- script de validacao documental ainda passando.
+- script de validacao documental ainda passando;
+- smoke test da nova estrutura de pastas e scripts;
+- relatorio `docs/reports/phase-01.md`.
 
 ## 6. Fase 2 - Banco de Dados e Migracoes
 
@@ -96,6 +590,29 @@ Introduzir persistencia central.
 4. Configurar migracoes.
 5. Criar seeds minimos apenas se necessario.
 
+### Arquivos a Criar
+
+- `backend/alembic.ini` ou equivalente
+- `backend/migrations/`
+- `backend/app/db/base.py`
+- `backend/app/db/session.py`
+- `backend/app/db/models/user.py`
+- `backend/app/db/models/refresh_token.py`
+- `backend/app/db/models/onboarding.py`
+- `backend/app/db/models/analysis.py`
+- `backend/app/db/models/report.py`
+
+### Dependencias desta Fase
+
+- ORM/mapeamento
+- driver PostgreSQL
+- ferramenta de migracao
+
+### Dependencias de Fase
+
+- depende da Fase 1 concluida
+- desbloqueia Fase 3, Fase 6 e Fase 7
+
 ### Entregaveis
 
 - modelos de banco;
@@ -107,7 +624,9 @@ Introduzir persistencia central.
 - subir banco localmente;
 - aplicar migracoes do zero;
 - validar rollback/reexecucao se adotado;
-- relatorio de validacao da modelagem.
+- teste unitario dos modelos utilitarios e config de sessao;
+- teste de integracao de migracoes e CRUD minimo;
+- relatorio `docs/reports/phase-02.md`.
 
 ## 7. Fase 3 - Autenticacao e Autorizacao
 
@@ -126,6 +645,23 @@ Implementar login, registro e sessao JWT.
 7. Implementar `POST /auth/logout`.
 8. Implementar `GET /auth/me`.
 9. Proteger rotas autenticadas.
+
+### Arquivos a Criar ou Refatorar
+
+- `backend/app/core/security.py`
+- `backend/app/core/config.py`
+- `backend/app/schemas/auth.py`
+- `backend/app/api/deps.py`
+- `backend/app/api/routes/auth.py`
+- `backend/app/services/auth_service.py`
+- `backend/app/db/models/user.py`
+- `backend/app/db/models/refresh_token.py`
+
+### Dependencias Tecnicas
+
+- biblioteca de hash de senha
+- biblioteca JWT
+- variaveis de ambiente para secrets e expiracao
 
 ### Comunicacoes
 
@@ -174,7 +710,10 @@ Implementar login, registro e sessao JWT.
 - refresh valido;
 - logout com revogacao;
 - acesso negado sem token;
-- relatorio final da fase.
+- teste unitario de hash/JWT/auth service;
+- teste de integracao das rotas de auth;
+- teste E2E de registro/login/logout;
+- relatorio `docs/reports/phase-03.md`.
 
 ## 8. Fase 4 - Perfil e Onboarding
 
@@ -190,6 +729,19 @@ Criar a area inicial do usuario e o tutorial de primeiro uso.
 4. Criar tutorial curto em etapas.
 5. Persistir a conclusao do onboarding.
 6. Bloquear reexibicao apos conclusao.
+
+### Arquivos a Criar ou Refatorar
+
+- `backend/app/schemas/user.py`
+- `backend/app/schemas/onboarding.py`
+- `backend/app/api/routes/users.py`
+- `backend/app/services/onboarding_service.py`
+- `backend/app/db/models/onboarding.py`
+- `frontend/src/pages/OnboardingPage.jsx`
+- `frontend/src/pages/DashboardPage.jsx`
+- `frontend/src/pages/ProfilePage.jsx`
+- `frontend/src/services/auth.js`
+- `frontend/src/services/http.js`
 
 ### Comunicacoes
 
@@ -229,7 +781,10 @@ Criar a area inicial do usuario e o tutorial de primeiro uso.
 - segundo login nao mostra onboarding;
 - conclusao persiste;
 - usuario autenticado acessa dashboard;
-- relatorio de validacao UX basica.
+- teste unitario de onboarding service;
+- teste de integracao dos endpoints de onboarding e profile;
+- teste E2E do fluxo primeiro acesso -> concluir onboarding -> dashboard;
+- relatorio `docs/reports/phase-04.md`.
 
 ## 9. Fase 5 - Frontend Oficial
 
@@ -248,6 +803,44 @@ Substituir o frontend atual por uma SPA independente limpa e intuitiva.
 7. Criar pagina de detalhe da analise.
 8. Criar fluxo de expiracao/renovacao de token.
 9. Definir tratamento de estados de loading e erro.
+
+### Arquivos Atuais a Absorver ou Aposentar
+
+#### Inspiracao funcional
+
+- `frontend/src/CameraCapture.jsx`
+- `frontend/frontend-simple/camera.html`
+- `frontend/frontend-simple/upload.html`
+- `frontend/frontend-simple/history.html`
+- `frontend/frontend-simple/js/api.js`
+- `legacy/flask-web/index.html`
+- `legacy/flask-web/home.html`
+
+#### Runtime alvo
+
+- `frontend/src/main.jsx`
+- `frontend/src/app/router.jsx`
+- `frontend/src/app/providers.jsx`
+- `frontend/src/pages/LandingPage.jsx`
+- `frontend/src/pages/LoginPage.jsx`
+- `frontend/src/pages/RegisterPage.jsx`
+- `frontend/src/pages/OnboardingPage.jsx`
+- `frontend/src/pages/DashboardPage.jsx`
+- `frontend/src/pages/AnalyzePage.jsx`
+- `frontend/src/pages/HistoryPage.jsx`
+- `frontend/src/pages/AnalysisDetailsPage.jsx`
+- `frontend/src/pages/ProfilePage.jsx`
+- `frontend/src/services/http.js`
+- `frontend/src/services/auth.js`
+- `frontend/src/services/analyses.js`
+- `frontend/src/services/reports.js`
+
+### Dependencias Tecnicas
+
+- roteamento SPA
+- cliente HTTP com interceptacao de token
+- build real do frontend
+- ferramentas de teste de UI
 
 ### Estrutura de Navegacao
 
@@ -274,7 +867,11 @@ Substituir o frontend atual por uma SPA independente limpa e intuitiva.
 - fluxo de onboarding;
 - fluxo de analise;
 - fluxo de historico;
-- validacao visual manual desktop e mobile.
+- testes unitarios das paginas/componentes centrais;
+- testes de integracao do frontend com API controlada;
+- testes E2E das rotas publicas e autenticadas;
+- validacao visual manual desktop e mobile;
+- relatorio `docs/reports/phase-05.md`.
 
 ## 10. Fase 6 - Pipeline de Analise Persistida
 
@@ -292,6 +889,31 @@ Transformar a inferencia atual em caso de uso autenticado persistido.
 6. Expor endpoint `POST /analyses`.
 7. Expor endpoint `GET /analyses`.
 8. Expor endpoint `GET /analyses/{id}`.
+
+### Arquivos Atuais Reaproveitaveis
+
+- `backend/app/model.py`
+- `backend/app/utils.py`
+- partes de `backend/app/main.py`
+
+### Arquivos a Criar ou Refatorar
+
+- `backend/app/schemas/analysis.py`
+- `backend/app/api/routes/analyses.py`
+- `backend/app/services/analysis_service.py`
+- `backend/app/services/file_storage_service.py`
+- `backend/app/services/model_service.py`
+- `backend/app/db/models/analysis.py`
+- `frontend/src/pages/AnalyzePage.jsx`
+- `frontend/src/pages/AnalysisDetailsPage.jsx`
+- `frontend/src/services/analyses.js`
+
+### Estrutura de Dados Esperada
+
+- payload de request para upload autenticado
+- resposta resumida de criacao
+- payload completo de detalhe
+- representacao persistida de contagens e deteccoes
 
 ### Comunicacoes
 
@@ -324,7 +946,10 @@ Transformar a inferencia atual em caso de uso autenticado persistido.
 - bloqueio para usuario nao autenticado;
 - segregacao de historico por usuario;
 - consistencia entre resposta e banco;
-- relatorio da fase.
+- teste unitario de analysis/model/file storage services;
+- teste de integracao das rotas de analise;
+- teste E2E de criacao e visualizacao de analise;
+- relatorio `docs/reports/phase-06.md`.
 
 ## 11. Fase 7 - Relatorios
 
@@ -339,6 +964,20 @@ Gerar e disponibilizar relatorios persistidos.
 3. Persistir referencia do relatorio.
 4. Disponibilizar download autenticado.
 5. Exibir acesso ao relatorio na pagina da analise e no historico.
+
+### Arquivos a Criar ou Refatorar
+
+- `backend/app/schemas/report.py`
+- `backend/app/api/routes/reports.py`
+- `backend/app/services/report_service.py`
+- `backend/app/db/models/report.py`
+- `frontend/src/services/reports.js`
+- componentes de download/preview no frontend
+
+### Dependencias Tecnicas
+
+- biblioteca de geracao PDF ou renderer equivalente
+- armazenamento persistente do arquivo final
 
 ### Comunicacoes
 
@@ -365,7 +1004,10 @@ Gerar e disponibilizar relatorios persistidos.
 - download autenticado;
 - bloqueio entre usuarios;
 - verificacao visual do conteudo do PDF;
-- relatorio da fase.
+- teste unitario de report service;
+- teste de integracao dos endpoints de relatorio;
+- teste E2E de download do PDF;
+- relatorio `docs/reports/phase-07.md`.
 
 ## 12. Fase 8 - Treino Inicial Automatizado
 
@@ -383,6 +1025,27 @@ Automatizar o treino do modelo no primeiro boot.
 6. Garantir codigo de saida correto.
 7. Integrar ao Compose como servico one-shot.
 
+### Arquivos a Criar
+
+- `infra/scripts/train_model.sh` ou `infra/scripts/train_model.py`
+- `backend/app/workers/training.py`
+- `storage/models/`
+- configuracao de ambiente para treino
+
+### Arquivos Atuais Relevantes
+
+- `data.yaml`
+- `images/`
+- `labels/`
+- `backend/models/best.pt`
+- `backend/app/yolov8n.pt`
+
+### Dependencias Tecnicas
+
+- Ultralytics
+- dataset local em formato YOLO
+- politica de artefato final esperado
+
 ### Entregaveis
 
 - script de treino;
@@ -396,7 +1059,10 @@ Automatizar o treino do modelo no primeiro boot.
 - boot com treino automatico;
 - segundo boot sem retreino desnecessario;
 - `FORCE_RETRAIN=true` se adotado;
-- relatorio da fase.
+- teste unitario das funcoes auxiliares de treino;
+- teste de integracao do worker de treino;
+- smoke test do gating do modelo via Compose;
+- relatorio `docs/reports/phase-08.md`.
 
 ## 13. Fase 9 - Docker Compose Completo
 
@@ -413,6 +1079,21 @@ Orquestrar a stack completa com um unico comando.
 5. Adicionar `.env.example`.
 6. Garantir builds reproduziveis.
 
+### Arquivos a Criar ou Refatorar
+
+- `infra/compose/compose.yml`
+- `backend/Dockerfile`
+- `frontend/Dockerfile`
+- `.env.example`
+- `infra/scripts/wait_for_db.sh`
+- `infra/scripts/bootstrap.sh`
+
+### Dependencias Entre Servicos
+
+- `db` deve estar saudavel antes de migracoes e API
+- `trainer` deve terminar com sucesso antes da API pronta
+- `web` depende de `api`
+
 ### Entregaveis
 
 - stack Compose completa;
@@ -424,7 +1105,10 @@ Orquestrar a stack completa com um unico comando.
 - verificacao da ordem de boot;
 - verificacao de readiness do banco;
 - verificacao da liberacao da API apenas apos treino;
-- relatorio da fase.
+- smoke test do compose completo;
+- teste de integracao do bootstrap operacional;
+- E2E de disponibilidade ponta a ponta apos boot;
+- relatorio `docs/reports/phase-09.md`.
 
 ## 14. Fase 10 - Testes Automatizados
 
@@ -441,6 +1125,31 @@ Estabelecer cobertura minima confiavel.
 5. Criar validacao do fluxo principal autenticado.
 6. Incluir testes no processo de entrega.
 
+### Estrutura de Arquivos de Teste
+
+- `tests/backend/unit/test_auth_service.py`
+- `tests/backend/unit/test_onboarding_service.py`
+- `tests/backend/unit/test_analysis_service.py`
+- `tests/backend/unit/test_report_service.py`
+- `tests/backend/integration/test_auth_routes.py`
+- `tests/backend/integration/test_user_routes.py`
+- `tests/backend/integration/test_analysis_routes.py`
+- `tests/backend/integration/test_report_routes.py`
+- `tests/frontend/unit/`
+- `tests/frontend/integration/`
+- `tests/e2e/auth.spec.ts`
+- `tests/e2e/onboarding.spec.ts`
+- `tests/e2e/analysis.spec.ts`
+- `tests/e2e/history.spec.ts`
+- `tests/e2e/report-download.spec.ts`
+- `tests/smoke/test_compose_boot.py`
+
+### Dependencias Tecnicas
+
+- runner de testes backend
+- runner de testes frontend
+- ferramenta para smoke/integracao
+
 ### Entregaveis
 
 - suites de teste por camada;
@@ -449,7 +1158,8 @@ Estabelecer cobertura minima confiavel.
 ### Testes e Validacao
 
 - todas as suites executando localmente;
-- relatorio consolidado de resultados.
+- relatorio consolidado de resultados;
+- publicacao de `docs/reports/phase-10.md`.
 
 ## 15. Fase 11 - Documentacao Final
 
@@ -466,6 +1176,19 @@ Fechar o ciclo entre implementacao e contexto.
 5. Registrar plano de testes e validacao.
 6. Registrar troubleshooting de boot e treino.
 
+### Arquivos Documentais a Fechar
+
+- `README.md`
+- `docs/HOME.md`
+- `docs/INDEX.md`
+- `docs/TEST_STRATEGY.md`
+- `docs/PHASE_REPORT_TEMPLATE.md`
+- `docs/reports/`
+- `PRD.md`
+- `SDS.md`
+- `IMPLEMENTATION_PLAN.md`
+- `scripts/validate_docs.py`
+
 ### Entregaveis
 
 - documentacao final coerente;
@@ -474,7 +1197,9 @@ Fechar o ciclo entre implementacao e contexto.
 ### Testes e Validacao
 
 - executar script de validacao documental;
-- revisar links, comandos e premissas.
+- revisar links, comandos e premissas;
+- validar coerencia entre documento e testes existentes;
+- relatorio `docs/reports/phase-11.md`.
 
 ## 16. Fase 12 - Homologacao Final
 
@@ -499,6 +1224,14 @@ Validar o produto como incremento integravel e demonstravel.
 - relatorio final de homologacao;
 - lista de pendencias remanescentes.
 
+### Testes e Validacao
+
+- unitarios consolidados verdes;
+- integracao consolidada verde;
+- E2E consolidado verde;
+- smoke operacional verde;
+- relatorio `docs/reports/phase-12.md`.
+
 ## 17. Matriz de Dependencias
 
 ### Dependencias Criticas
@@ -509,6 +1242,32 @@ Validar o produto como incremento integravel e demonstravel.
 - Fase 5 pode avancar em paralelo apos definicao da API de auth.
 - Fase 8 deve estar pronta antes da Fase 9 encerrar.
 - Fase 10 e 11 acompanham todas as fases, mas fecham formalmente antes da homologacao.
+
+## 17.0 Matriz de Dependencias por Camada
+
+### Backend
+
+- depende de banco, seguranca, migracoes e storage
+- exposto via rotas em `api/routes`
+- regras em `services`
+- persistencia em `db/models`
+
+### Frontend
+
+- depende de rotas HTTP do backend
+- depende de estrategia de sessao JWT
+- depende de definicao de UX de onboarding, dashboard, historico e relatorios
+
+### Infra
+
+- depende de Dockerfiles do backend e frontend
+- depende de scripts de bootstrap, espera e treino
+
+### Dados
+
+- depende da definicao final de taxonomia
+- depende do dataset local
+- depende da politica de versionamento de artefatos
 
 ## 17.1 Matriz de Endpoints
 
@@ -555,6 +1314,67 @@ Validar o produto como incremento integravel e demonstravel.
 8. Frontend navega para `/dashboard`.
 9. Dashboard carrega resumo: `GET /analyses`.
 
+## 17.4 Mapa de Arquivos por Endpoint
+
+### `POST /auth/register`
+
+- `backend/app/api/routes/auth.py`
+- `backend/app/schemas/auth.py`
+- `backend/app/services/auth_service.py`
+- `backend/app/db/models/user.py`
+
+### `POST /auth/login`
+
+- `backend/app/api/routes/auth.py`
+- `backend/app/core/security.py`
+- `backend/app/services/auth_service.py`
+- `backend/app/db/models/refresh_token.py`
+
+### `GET /auth/me`
+
+- `backend/app/api/routes/auth.py`
+- `backend/app/api/deps.py`
+- `backend/app/schemas/user.py`
+
+### `GET /users/me/onboarding`
+
+- `backend/app/api/routes/users.py`
+- `backend/app/services/onboarding_service.py`
+- `backend/app/db/models/onboarding.py`
+
+### `POST /analyses`
+
+- `backend/app/api/routes/analyses.py`
+- `backend/app/schemas/analysis.py`
+- `backend/app/services/analysis_service.py`
+- `backend/app/services/model_service.py`
+- `backend/app/services/file_storage_service.py`
+- `backend/app/db/models/analysis.py`
+
+### `GET /analyses/{analysis_id}/report`
+
+- `backend/app/api/routes/reports.py` ou `backend/app/api/routes/analyses.py`
+- `backend/app/services/report_service.py`
+- `backend/app/db/models/report.py`
+
+## 17.5 Matriz de Testes por Endpoint
+
+| Endpoint | Unitario | Integracao | E2E |
+| --- | --- | --- | --- |
+| `POST /auth/register` | auth service | auth routes | `auth.spec.ts` |
+| `POST /auth/login` | auth service | auth routes | `auth.spec.ts` |
+| `POST /auth/refresh` | auth service | auth routes | `auth.spec.ts` |
+| `POST /auth/logout` | auth service | auth routes | `auth.spec.ts` |
+| `GET /auth/me` | deps/auth service | auth routes | `auth.spec.ts` |
+| `GET /users/me/profile` | user service | user routes | fluxo profile |
+| `PATCH /users/me/profile` | user service | user routes | fluxo profile |
+| `GET /users/me/onboarding` | onboarding service | user routes | `onboarding.spec.ts` |
+| `POST /users/me/onboarding/complete` | onboarding service | user routes | `onboarding.spec.ts` |
+| `POST /analyses` | analysis/model/file services | analysis routes | `analysis.spec.ts` |
+| `GET /analyses` | analysis service | analysis routes | `history.spec.ts` |
+| `GET /analyses/{analysis_id}` | analysis service | analysis routes | `analysis.spec.ts` |
+| `GET /analyses/{analysis_id}/report` | report service | report routes | `report-download.spec.ts` |
+
 ## 17.3 Sequencia de Comunicacao da Analise
 
 1. Usuario entra em `/analyze`.
@@ -582,9 +1402,28 @@ O projeto deve manter um script que verifique, no minimo:
 
 - existencia de `PRD.md`, `SDS.md` e deste plano;
 - existencia de `docs/HOME.md` e `docs/INDEX.md`;
+- existencia de `docs/TEST_STRATEGY.md`, `docs/PHASE_REPORT_TEMPLATE.md` e `docs/reports/`;
 - presenca de secoes sobre login, JWT, onboarding, area do usuario, historico, relatorios, docker compose, treino inicial, testes e validacao;
+- presenca de estrutura alvo de pastas, arquivos e dependencias no plano;
 - existencia de referencias externas oficiais;
 - coerencia minima da estrutura documental.
+
+## 20. Comandos de Teste Esperados
+
+Os comandos exatos dependem da stack final, mas a documentacao final deve expor, no minimo:
+
+- comando de testes unitarios backend;
+- comando de testes de integracao backend;
+- comando de testes unitarios/integracao frontend;
+- comando de E2E;
+- comando de smoke operacional;
+- comando de validacao documental.
+
+## 21. Referencias Operacionais Adicionais
+
+- `docs/TEST_STRATEGY.md`
+- `docs/PHASE_REPORT_TEMPLATE.md`
+- `docs/reports/`
 
 ## 20. Referencias
 

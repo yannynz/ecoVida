@@ -70,6 +70,7 @@ Entregar uma plataforma completa e inteligivel para deteccao de residuos em imag
 - Pipeline de treino inicial automatizado e reexecucao controlada.
 - Stack completa em Compose com healthchecks, dependencias e volumes.
 - Testes automatizados e checklist de validacao obrigatorios por feature.
+- Nenhuma entrega pode ser considerada valida sem evidencia de testes unitarios, de integracao e E2E aplicaveis ao escopo implementado.
 
 ## 5. Personas
 
@@ -104,6 +105,7 @@ Precisa subir o sistema com um unico comando, validar arquitetura, autenticacao,
 - Treino automatico na primeira subida.
 - Validacao documental automatizada.
 - Testes tecnicos obrigatorios e relatorio de validacao por entrega.
+- Relatorio formal por fase com escopo, arquivos alterados, testes executados, evidencias e riscos remanescentes.
 
 ### 6.2 Fora do Escopo Inicial
 
@@ -334,6 +336,15 @@ Toda implementacao futura deve deixar explicito:
 - quais validacoes manuais foram feitas;
 - quais pendencias permaneceram;
 - qual foi o relatorio final da entrega.
+
+### RF-13.1 - Regra de Validacao Minima
+
+Nada pode ser descrito como implementado e validado sem:
+
+- teste unitario para a logica nova ou alterada;
+- teste de integracao para contratos HTTP, persistencia ou integracoes relevantes;
+- teste E2E para os fluxos de usuario impactados quando houver interface/fluxo completo envolvido;
+- registro do resultado no relatorio da fase.
 
 ## 10. Requisitos Nao Funcionais
 

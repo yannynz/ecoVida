@@ -12,6 +12,8 @@ REQUIRED_FILES = [
     ROOT / "README.md",
     ROOT / "docs" / "HOME.md",
     ROOT / "docs" / "INDEX.md",
+    ROOT / "docs" / "TEST_STRATEGY.md",
+    ROOT / "docs" / "PHASE_REPORT_TEMPLATE.md",
     ROOT / "PRD.md",
     ROOT / "SDS.md",
     ROOT / "IMPLEMENTATION_PLAN.md",
@@ -77,6 +79,23 @@ REQUIRED_KEYWORDS = {
         "nova index",
         "nova home",
     ],
+    "TEST_STRATEGY.md": [
+        "unitario",
+        "integracao",
+        "e2e",
+        "smoke",
+        "auth",
+        "onboarding",
+        "analise",
+        "relatorios",
+    ],
+    "PHASE_REPORT_TEMPLATE.md": [
+        "testes unitarios executados",
+        "testes de integracao executados",
+        "testes e2e executados",
+        "smoke tests executados",
+        "decisao de aceite",
+    ],
 }
 
 REQUIRED_URLS = [
@@ -124,6 +143,12 @@ def assert_plan_order(content: str, errors: list[str]) -> None:
             errors.append(f"Plano sem heading esperado: {heading}")
 
 
+def assert_reports_dir(errors: list[str]) -> None:
+    reports_dir = ROOT / "docs" / "reports"
+    if not reports_dir.exists():
+        errors.append("Diretorio obrigatorio ausente: docs/reports")
+
+
 def main() -> int:
     errors: list[str] = []
     documents: dict[str, str] = {}
@@ -144,6 +169,7 @@ def main() -> int:
 
     assert_urls(documents, errors)
     assert_plan_order(documents["IMPLEMENTATION_PLAN.md"], errors)
+    assert_reports_dir(errors)
 
     if errors:
         for error in errors:

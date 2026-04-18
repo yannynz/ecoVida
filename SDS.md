@@ -568,6 +568,13 @@ Checagem HTTP simples na porta exposta.
 
 Toda entrega deve incluir teste e validacao junto com relatorio do que foi feito.
 
+Nada deve ser marcado como validado sem evidencias rastreaveis de:
+
+- teste unitario;
+- teste de integracao;
+- teste E2E aplicavel;
+- relatorio da fase correspondente.
+
 ## 11.2 Niveis de Teste Esperados
 
 ### Backend
@@ -594,6 +601,24 @@ Toda entrega deve incluir teste e validacao junto com relatorio do que foi feito
 - validacao de migracoes;
 - validacao de upload autenticado.
 
+## 11.2.1 Regra por Tipo de Mudanca
+
+### Mudanca de Regra de Negocio
+
+Exige unitario + integracao.
+
+### Mudanca de Endpoint
+
+Exige unitario + integracao.
+
+### Mudanca de Fluxo de Usuario
+
+Exige unitario + integracao + E2E.
+
+### Mudanca de Infra/Compose/Bootstrap
+
+Exige smoke test + integracao pertinente + relatorio operacional.
+
 ## 11.3 Relatorio de Validacao
 
 Cada entrega deve informar:
@@ -604,6 +629,21 @@ Cada entrega deve informar:
 - evidencias principais;
 - riscos remanescentes;
 - itens nao validados.
+
+Template operacional recomendado:
+
+- fase;
+- objetivo;
+- arquivos criados/alterados;
+- dependencias introduzidas;
+- testes unitarios executados;
+- testes de integracao executados;
+- testes E2E executados;
+- comandos usados;
+- resultado;
+- evidencias;
+- gaps conhecidos;
+- decisao final de aceite.
 
 ## 12. Validacao Documental
 
