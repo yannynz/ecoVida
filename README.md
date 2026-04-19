@@ -22,6 +22,24 @@ Para validar a cobertura minima da documentacao:
 python3 scripts/validate_docs.py
 ```
 
+## Execucao local
+
+Backend unificado, com `/login`, `/cadastro`, `/health` e `/detect`:
+
+```bash
+cd backend/app
+python -m uvicorn main:app --reload --host 0.0.0.0 --port 8000
+```
+
+O banco SQLite de usuarios e criado automaticamente em `storage/usuarios.db` quando o backend sobe.
+
+Frontend:
+
+```bash
+cd frontend
+npm run dev
+```
+
 ## Estado
 
 O projeto atual ainda esta em transicao entre a baseline de demonstracao e a arquitetura alvo descrita nesses documentos.

@@ -1,17 +1,63 @@
 # main.py
+from pathlib import Path
+import sqlite3
+import traceback, os, cv2, numpy as np
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+DB_PATH = ROOT_DIR / "storage" / "usuarios.db"
+ULTRALYTICS_CONFIG_DIR = ROOT_DIR / "storage" / "ultralytics"
+ULTRALYTICS_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+os.environ.setdefault("YOLO_CONFIG_DIR", str(ULTRALYTICS_CONFIG_DIR))
+
 from model import Detector
 from utils import draw_boxes, encode_image_to_base64
-import traceback, os, cv2, numpy as np
 
 app = FastAPI(title='ECO Vida - Inference API')
+
+class LoginPayload(BaseModel):
+    email: str
+    senha: str
+
+
+class CadastroPayload(LoginPayload):
+    nome: str
+
+
+def get_connection():
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    return sqlite3.connect(DB_PATH)
+
+
+def init_database():
+    with get_connection() as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS usuarios (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                nome TEXT NOT NULL,
+                email TEXT UNIQUE NOT NULL,
+                senha TEXT NOT NULL
+            )
+        """)
+
+
+@app.on_event("startup")
+def startup():
+    init_database()
 
 # CORS habilitado para o seu front
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*", "http://127.0.0.1:5500", "http://localhost:5500"],
+    allow_origins=[
+        "*",
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -37,6 +83,42 @@ async def health():
         "model_loaded": detector.model is not None,
         "names_preview": names_preview,
         "num_classes": len(names) if hasattr(names, "__len__") else "?"
+    }
+
+
+@app.post("/cadastro")
+async def cadastro(payload: CadastroPayload):
+    try:
+        with get_connection() as conn:
+            conn.execute(
+                "INSERT INTO usuarios (nome, email, senha) VALUES (?, ?, ?)",
+                (payload.nome, payload.email, payload.senha),
+            )
+
+        return {"mensagem": "Usuario cadastrado com sucesso"}
+    except sqlite3.IntegrityError:
+        raise HTTPException(status_code=400, detail="Email ja cadastrado")
+
+
+@app.post("/login")
+async def login(payload: LoginPayload):
+    with get_connection() as conn:
+        cursor = conn.execute(
+            "SELECT id, nome, email FROM usuarios WHERE email = ? AND senha = ?",
+            (payload.email, payload.senha),
+        )
+        usuario = cursor.fetchone()
+
+    if not usuario:
+        raise HTTPException(status_code=401, detail="Credenciais invalidas")
+
+    return {
+        "mensagem": "Login OK",
+        "usuario": {
+            "id": usuario[0],
+            "nome": usuario[1],
+            "email": usuario[2],
+        },
     }
 
 

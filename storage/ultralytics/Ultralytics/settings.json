@@ -1,0 +1,21 @@
+{
+  "settings_version": "0.0.6",
+  "datasets_dir": "C:\\Users\\vidal\\Desktop\\C\u00f3digos\\ecoVida - React\\ecoVida\\backend\\app\\datasets",
+  "weights_dir": "weights",
+  "runs_dir": "runs",
+  "uuid": "6637f18b41fac5e340e8edf62e55695152346fd0d915fe93d815429d879987a8",
+  "sync": true,
+  "api_key": "",
+  "openai_api_key": "",
+  "clearml": true,
+  "comet": true,
+  "dvc": true,
+  "hub": true,
+  "mlflow": true,
+  "neptune": true,
+  "raytune": true,
+  "tensorboard": false,
+  "wandb": false,
+  "vscode_msg": true,
+  "openvino_msg": true
+}
