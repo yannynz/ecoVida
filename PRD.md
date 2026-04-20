@@ -7,7 +7,7 @@ O ECO Vida deve evoluir de uma demonstracao local de inferencia para uma platafo
 O produto atual ainda nao atende esse objetivo. Hoje existem:
 
 - uma API FastAPI com inferencia, cadastro/login simples e bootstrap de migracoes SQLite (`backend/app/main.py:19-157`, `backend/app/db/session.py:11-155`);
-- um frontend React/Vite com login, cadastro, home, camera, upload e historico local (`frontend/src/App.jsx:9-45`, `frontend/src/pages/LoginPage.jsx:4-72`, `frontend/src/pages/UploadPage.jsx:6-68`);
+- um frontend React/Vite com login, cadastro, dashboard, onboarding, camera, upload e historico autenticado minimo (`frontend/src/App.jsx`, `frontend/src/pages/LoginPage.jsx`, `frontend/src/pages/UploadPage.jsx`, `frontend/src/pages/HistoryPage.jsx`);
 - um frontend HTML/JS paralelo com camera, upload, historico local e exportacao PDF (`frontend/frontend-simple/camera.html:24-124`, `frontend/frontend-simple/upload.html:23-91`, `frontend/frontend-simple/history.html:20-86`);
 - um contrato de dataset curado em `data.yaml` e `datasets/active_dataset.json`, alem de pesos tecnicos atuais (`backend/models/best.pt`, `backend/app/yolov8n.pt`).
 
@@ -20,8 +20,8 @@ Usuarios e gestores precisam identificar residuos com rapidez, registrar histori
 O problema hoje esta apenas parcialmente resolvido:
 
 - existe cadastro/login funcional com JWT e refresh token, mas a sessao do produto ainda nao esta completa;
-- existe auth JWT e refresh token, com area autenticada minima ja funcional, mas historico persistido e relatorios ainda nao estao completos;
-- existe persistencia central minima para usuarios e schema, mas ainda sem analises e relatorios conectados;
+- existe auth JWT e refresh token, com area autenticada minima, historico persistido e download autenticado de relatorio ja funcionais;
+- existe persistencia central para usuarios, onboarding, analises e relatorios;
 - ainda nao existe area autenticada completa do usuario;
 - ja existe onboarding persistido de primeiro acesso;
 - ja existe area autenticada minima com dashboard e perfil;
@@ -54,11 +54,11 @@ Entregar uma plataforma completa e inteligivel para deteccao de residuos em imag
 ### 4.1 Estado Atual
 
 - Existe uma baseline de autenticacao simples em Flask/SQLite em `legacy/flask-web/` com login, cadastro e redirecionamento para `home.html`, mas sem JWT, sem area autenticada real e sem segregacao de dados por usuario (`legacy/flask-web/app.py:5-49`, `legacy/flask-web/database.py:4-18`, `legacy/flask-web/index.html:35-72`, `legacy/flask-web/telaCadastro.html:46-91`, `legacy/flask-web/home.html:20-56`).
-- O backend FastAPI atual ja faz bootstrap de schema SQLite, expõe `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/me`, além de `/health` e `/detect`, mas ainda nao persiste analises ou relatorios por usuario (`backend/app/main.py:57-192`, `backend/app/db/session.py:11-155`, `backend/migrations/versions/0001_initial_schema.sql:1-62`).
+- O backend FastAPI atual ja faz bootstrap de schema SQLite, expõe `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/me`, `/users/me/*`, `/analyses`, `/analyses/{id}/report`, além de `/health` e `/detect` (`backend/app/main.py`, `backend/app/db/session.py:11-155`, `backend/migrations/versions/0001_initial_schema.sql:1-62`).
 - O backend atual ja grava senha com hash PBKDF2, emite access token JWT e persiste refresh token revogavel (`backend/app/core/security.py:13-128`, `backend/app/services/auth_service.py:75-283`).
 - O frontend React ja tem pipeline real de build em Vite e integra login/cadastro/upload/camera com o backend, com sessao local minima alinhada aos tokens (`frontend/package.json:13-19`, `frontend/src/services/api.js:1-84`, `frontend/src/services/session.js:1-81`).
 - Frontend simples com historico apenas em `localStorage` (`frontend/frontend-simple/js/api.js:23-45`).
-- O frontend React atual ainda guarda historico apenas em `localStorage` (`frontend/src/services/history.js:1-34`).
+- O frontend React atual ja consome historico persistido do backend, embora ainda mantenha um modulo legado local de historico no repositorio.
 - Exportacao de PDF apenas no navegador e sem vinculo a usuario (`frontend/frontend-simple/history.html:63-85`).
 - CORS continua aberto e ainda nao ha protecao de sessao baseada em token (`backend/app/main.py:35-48`).
 - O dataset local antigo foi retirado do caminho ativo do produto por desalinhamento semantico, e o contrato correto passou a ser `ecovida-material-v1` (`data.yaml`, `datasets/active_dataset.json`, `docs/DATASET_REMEDIATION.md`).

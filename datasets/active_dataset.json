@@ -14,7 +14,9 @@
       "name": "HOWA v1",
       "role": "primary_material_taxonomy",
       "url": "https://www.iuii.ua.es/datasets/howa/index.html",
-      "license": "non-profit research or educational purposes"
+      "license": "non-profit research or educational purposes",
+      "local_archive": "datasets/raw/HOWA.zip",
+      "status": "downloaded_not_materialized"
     },
     {
       "name": "TACO v0.2",
@@ -45,6 +47,13 @@
         "vidro": 53,
         "metal": 312,
         "images_total": 677
+      }
+    },
+    {
+      "name": "HOWA v1",
+      "status": "downloaded",
+      "stats": {
+        "archive_md5": "b6614b20b9e36003fdca6291934ff130"
       }
     }
   ]

@@ -55,8 +55,10 @@ Estado atual da execucao:
 - Fase 2 concluida e validada;
 - Fase 3 concluida e validada no backend e na sessao minima do frontend;
 - Fase 4 concluida e validada com onboarding, dashboard e perfil;
+- Fase 6 concluida e validada com analise persistida e historico autenticado;
+- Fase 7 concluida e validada com relatorio PDF autenticado por analise;
 - Fase 8 concluida e validada com dataset materializado e treino inicial controlado;
-- analises persistidas completas e Compose total seguem para fases posteriores.
+- Compose total e homologacao operacional seguem para fases posteriores.
 
 Referencias:
 
@@ -100,4 +102,4 @@ python3 scripts/validate_docs.py
 
 ## Risco Principal Atual
 
-O maior risco funcional do repositorio hoje deixou de ser o dataset e passou a ser a consolidacao da trilha de produto sobre a persistencia final: o contrato `ecovida-material-v1` ja foi materializado e treinado localmente, mas historico persistido, relatorios completos e Compose integral ainda dependem das fases seguintes. A trilha desta decisao esta em `docs/DATASET_REMEDIATION.md`, `datasets/README.md` e `IMPLEMENTATION_PLAN.md`.
+O maior risco funcional do repositorio hoje saiu do dominio do dataset e entrou no fechamento operacional do produto: analises persistidas e relatorios PDF autenticados ja existem, mas Compose integral, stack completa de boot e homologacao final ainda dependem das fases seguintes. A trilha desta decisao esta em `docs/DATASET_REMEDIATION.md`, `datasets/README.md` e `IMPLEMENTATION_PLAN.md`.

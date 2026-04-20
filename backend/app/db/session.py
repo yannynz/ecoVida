@@ -124,7 +124,7 @@ def bootstrap_database(database_url: str | None = None) -> list[str]:
             "da fase 2 e conecte PostgreSQL na etapa de Compose."
         )
 
-    with connect_sqlite(settings.url) as connection:
+    with open_connection(settings.url) as connection:
         return apply_migrations(connection)
 
 
@@ -153,4 +153,3 @@ def open_connection(database_url: str | None = None):
         yield connection
     finally:
         connection.close()
-

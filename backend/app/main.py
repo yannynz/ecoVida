@@ -1,9 +1,11 @@
 # main.py
 from pathlib import Path
-import traceback, os, cv2, numpy as np
-from fastapi import FastAPI, File, Header, UploadFile, HTTPException
-from fastapi.responses import JSONResponse
+import traceback, os
+import cv2
+from fastapi import FastAPI, File, Form, Header, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+import numpy as np
 from pydantic import BaseModel
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -18,14 +20,25 @@ from api.routes.auth import (
     serialize_me_response,
     serialize_register_response,
 )
+from api.routes.analyses import (
+    serialize_analysis_created,
+    serialize_analysis_list,
+    serialize_analysis_response,
+)
 from api.routes.users import serialize_onboarding, serialize_profile
 from core.config import load_auth_settings
 from db.session import bootstrap_database
 from model import Detector
+from schemas.analysis import AnalysisCreateInput
 from schemas.onboarding import CompleteOnboardingInput
 from schemas.auth import LoginInput as LoginSchema
 from schemas.auth import RegisterInput as RegisterSchema
 from schemas.user import UpdateProfileInput
+from services.analysis_service import (
+    AnalysisNotFoundError,
+    AnalysisService,
+    InvalidAnalysisInputError,
+)
 from services.auth_service import (
     AuthService,
     DuplicateEmailError,
@@ -33,12 +46,15 @@ from services.auth_service import (
     InvalidCredentialsError,
     InvalidRefreshTokenError,
 )
+from services.file_storage_service import FileStorageService
+from services.model_service import ModelService
 from services.onboarding_service import (
     InvalidProfileError,
     OnboardingService,
     UserProfileNotFoundError,
 )
-from utils import draw_boxes, encode_image_to_base64
+from services.report_service import ReportNotFoundError, ReportService
+from utils import encode_image_to_base64
 
 app = FastAPI(title='ECO Vida - Inference API')
 SETTINGS = load_auth_settings()
@@ -102,6 +118,14 @@ else:
     model_path = str(fallback_model_path)
 
 detector = Detector(model_path=model_path, conf=0.20)  # pode ajustar p/ 0.15 se precisar
+file_storage_service = FileStorageService()
+model_service = ModelService(detector=detector, model_path=model_path)
+analysis_service = AnalysisService(
+    database_url=DATABASE_URL,
+    model_service=model_service,
+    file_storage_service=file_storage_service,
+)
+report_service = ReportService(database_url=DATABASE_URL)
 
 @app.get("/health")
 async def health():
@@ -114,6 +138,7 @@ async def health():
     return {
         "status": "ok",
         "model_path": model_path,
+        "model_version": Path(model_path).name,
         "model_loaded": detector.model is not None,
         "names_preview": names_preview,
         "num_classes": len(names) if hasattr(names, "__len__") else "?"
@@ -239,39 +264,106 @@ async def complete_my_onboarding(
         raise HTTPException(status_code=404, detail=str(exc))
 
 
+@app.post("/analyses")
+async def create_analysis(
+    file: UploadFile = File(...),
+    source_type: str = Form("upload"),
+    authorization: str | None = Header(default=None, alias="Authorization"),
+):
+    try:
+        user = get_current_user_from_header(auth_service, authorization)
+        payload = await file.read()
+        analysis = analysis_service.create_analysis(
+            AnalysisCreateInput(
+                user_id=user.id,
+                source_type=source_type,
+                file_name=file.filename or "photo.jpg",
+                content_type=file.content_type,
+                payload=payload,
+            )
+        )
+        return serialize_analysis_created(analysis)
+    except (AuthorizationError, InvalidAccessTokenError) as exc:
+        raise HTTPException(status_code=401, detail=str(exc))
+    except InvalidAnalysisInputError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/analyses")
+async def list_my_analyses(authorization: str | None = Header(default=None, alias="Authorization")):
+    try:
+        user = get_current_user_from_header(auth_service, authorization)
+        analyses = analysis_service.list_analyses(user.id)
+        return serialize_analysis_list(analyses)
+    except (AuthorizationError, InvalidAccessTokenError) as exc:
+        raise HTTPException(status_code=401, detail=str(exc))
+
+
+@app.get("/analyses/{analysis_id}")
+async def get_my_analysis(
+    analysis_id: int,
+    authorization: str | None = Header(default=None, alias="Authorization"),
+):
+    try:
+        user = get_current_user_from_header(auth_service, authorization)
+        analysis = analysis_service.get_analysis(user.id, analysis_id)
+        return serialize_analysis_response(analysis)
+    except (AuthorizationError, InvalidAccessTokenError) as exc:
+        raise HTTPException(status_code=401, detail=str(exc))
+    except AnalysisNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.get("/analyses/{analysis_id}/report")
+async def download_my_analysis_report(
+    analysis_id: int,
+    authorization: str | None = Header(default=None, alias="Authorization"),
+):
+    try:
+        user = get_current_user_from_header(auth_service, authorization)
+        report = report_service.get_or_create_report(user.id, analysis_id)
+        report_path = Path(report.report_path)
+        absolute_report_path = report_path if report_path.is_absolute() else ROOT_DIR / report.report_path
+        if not absolute_report_path.is_file():
+            raise ReportNotFoundError("Arquivo de relatorio nao encontrado.")
+        return FileResponse(
+            absolute_report_path,
+            media_type=report.mime_type,
+            filename=report.file_name,
+        )
+    except (AuthorizationError, InvalidAccessTokenError) as exc:
+        raise HTTPException(status_code=401, detail=str(exc))
+    except ReportNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
 @app.post("/detect")
 async def detect(file: UploadFile = File(...)):
     try:
         if not file.content_type or not file.content_type.startswith("image/"):
             raise HTTPException(status_code=400, detail="Envie um arquivo de imagem (jpg/png).")
 
-        contents = await file.read()
-        np_arr = np.frombuffer(contents, np.uint8)
-        img = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
-        if img is None:
-            raise HTTPException(status_code=400, detail="Não foi possível ler a imagem.")
+        payload = await file.read()
+        np_arr = np.frombuffer(payload, np.uint8)
+        image_bgr = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
+        if image_bgr is None:
+            raise InvalidAnalysisInputError("Nao foi possivel ler a imagem enviada.")
 
-        # YOLO -> lista de detecções
-        results = detector.predict(img)
+        inference = model_service.analyze_image(image_bgr)
 
-        # contagens por classe
-        counts = {}
-        for d in results:
-            lbl = d["label"]
-            counts[lbl] = counts.get(lbl, 0) + 1
-
-        # imagem anotada (cores CONAMA)
-        annotated = draw_boxes(img, results, detector.names)
-        annotated_b64 = encode_image_to_base64(annotated)
-
-        return JSONResponse({
-            "counts": counts,                        # ex.: {"plastico":3, "vidro":1, ...}
-            "detections": results,                   # lista com label/conf/bbox
-            "annotated_image_base64": annotated_b64  # data:image/jpeg;base64,...
-        })
+        return {
+            "counts": inference.counts,
+            "detections": [
+                {"label": item.label, "conf": item.conf, "bbox": list(item.bbox)}
+                for item in inference.detections
+            ],
+            "annotated_image_base64": encode_image_to_base64(inference.annotated_image_bgr),
+        }
 
     except HTTPException:
         raise
+    except InvalidAnalysisInputError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
     except Exception as e:
         print("======== ERRO NO /detect ========")
         traceback.print_exc()

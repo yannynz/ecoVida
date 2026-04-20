@@ -33,6 +33,8 @@ O backend atual continua concentrado em `backend/app/main.py`, mas ja avancou pa
 - bootstrap de schema SQLite no startup (`backend/app/main.py:57-59`, `backend/app/db/session.py:118-155`);
 - `/auth/register` e `/auth/login` sobre `users` (`backend/app/main.py:99-126`);
 - `/auth/refresh`, `/auth/logout` e `/auth/me` (`backend/app/main.py:129-153`);
+- `/users/me/profile`, `/users/me/onboarding` e `/users/me/onboarding/complete`;
+- `/analyses`, `GET /analyses` e `GET /analyses/{analysis_id}`;
 - aliases legados `/cadastro` e `/login` ainda mantidos;
 - `/health` (`backend/app/main.py:82-96`);
 - `/detect` (`backend/app/main.py:156-192`).
@@ -44,7 +46,13 @@ O modelo continua sendo carregado no startup por `Detector(model_path=model_path
 - Frontend React/Vite em evolucao: `frontend/index.html`, `frontend/src/main.jsx`, `frontend/src/App.jsx`, `frontend/src/pages/*`, `frontend/src/components/*`, `frontend/src/services/*`.
 - Frontend simples legado/prototipo: `frontend/frontend-simple/*`.
 
-O frontend React ja possui build real e paginas funcionais de login, cadastro, home, upload, camera e history (`frontend/package.json:14-19`, `frontend/src/App.jsx:9-55`), e agora ja salva sessao minima com tokens (`frontend/src/services/session.js:1-81`), mas ainda nao possui roteamento formal nem onboarding.
+O frontend React ja possui build real e paginas funcionais de login, cadastro, home, onboarding, perfil, upload, camera e history (`frontend/package.json:14-19`, `frontend/src/App.jsx:9-55`), e agora ja salva sessao minima com tokens (`frontend/src/services/session.js:1-81`), mas ainda nao possui roteamento formal nem split final de clients.
+
+Atualizacao da baseline:
+
+- onboarding e perfil ja foram acoplados ao frontend atual;
+- upload, camera e historico atual ja consomem analises persistidas via backend;
+- o frontend ainda nao possui roteamento formal nem split final de clients.
 
 ### 2.3 Persistencia Atual
 
@@ -54,7 +62,7 @@ Ja existe uma base de persistencia central minima da Fase 2:
 - sessao e migracoes em `backend/app/db/session.py:11-155`;
 - migracao inicial em `backend/migrations/versions/0001_initial_schema.sql:1-62`.
 
-Essa persistencia hoje sustenta cadastro, login, refresh token e `auth/me`, mas analises, historico autenticado e relatorios ainda nao estao ligados aos endpoints finais do produto.
+Essa persistencia hoje sustenta cadastro, login, refresh token, `auth/me`, onboarding, analises persistidas e relatorios PDF autenticados por analise.
 
 ### 2.4 Seguranca Atual
 
@@ -92,7 +100,7 @@ Ha uma UI legada na raiz, um frontend React incipiente e um frontend HTML/JS mai
 
 ### 3.3 Persistencia parcial
 
-Ja ha banco e migracoes no nivel de schema, mas ainda nao existe armazenamento duravel do historico autenticado nem dos relatorios via API final.
+Ja ha banco e migracoes no nivel de schema, e agora tambem existe armazenamento duravel do historico autenticado e dos relatorios via API final local.
 
 ### 3.4 Dominio inconsistente
 
@@ -146,11 +154,10 @@ O que ja foi executado no codigo:
 - endpoints `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout` e `GET /auth/me` em `backend/app/main.py`;
 - sessao local minima do frontend em `frontend/src/services/session.js`.
 
-Limitacoes atuais:
+Limitacoes remanescentes apos a fase 3, posteriormente reduzidas nas fases 4, 6 e 7:
 
-- a autenticacao ainda nao foi acoplada aos endpoints de analise/historico;
 - o frontend ainda nao tem roteamento autenticado formal;
-- onboarding e area do usuario ficam para a fase 4.
+- a consolidacao final da experiencia autenticada segue dependente da Fase 5.
 
 ## 4.4 Divisao de Execucao do Projeto
 

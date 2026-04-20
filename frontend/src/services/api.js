@@ -3,10 +3,11 @@ import {
   clearSession,
   loadSession,
   saveSession,
-} from './session';
+} from './session.js';
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
+const API_BASE_URL = (import.meta.env?.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
 const AUTH_API_URL = `${API_BASE_URL}/auth`;
+const ANALYSES_API_URL = `${API_BASE_URL}/analyses`;
 const DETECT_API_URL = `${API_BASE_URL}/detect`;
 
 async function requestJson(url, options) {
@@ -99,6 +100,49 @@ export function completeMyOnboarding(payload = { versao: 'v1' }) {
     },
     body: JSON.stringify(payload),
   });
+}
+
+export async function createAnalysis(fileOrBlob, sourceType = 'upload') {
+  const formData = new FormData();
+  formData.append('file', fileOrBlob, fileOrBlob.name || 'photo.jpg');
+  formData.append('source_type', sourceType);
+
+  const response = await fetch(ANALYSES_API_URL, {
+    method: 'POST',
+    headers: {
+      ...buildAuthorizationHeaders(),
+    },
+    body: formData,
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.erro || data.error || data.detail || 'Falha ao criar a analise.');
+  }
+
+  return data.analise;
+}
+
+export async function listAnalyses() {
+  const data = await requestJson(ANALYSES_API_URL, {
+    method: 'GET',
+    headers: {
+      ...buildAuthorizationHeaders(),
+    },
+  });
+
+  return data.analises || [];
+}
+
+export async function getAnalysis(analysisId) {
+  const data = await requestJson(`${ANALYSES_API_URL}/${analysisId}`, {
+    method: 'GET',
+    headers: {
+      ...buildAuthorizationHeaders(),
+    },
+  });
+
+  return data.analise;
 }
 
 export async function detectWaste(fileOrBlob) {

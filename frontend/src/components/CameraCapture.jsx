@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { detectWaste } from '../services/api';
-import { saveHistoryItem } from '../services/history';
+import { createAnalysis } from '../services/api';
 import ResultSummary from './ResultSummary';
 
 export default function CameraCapture() {
@@ -61,12 +60,11 @@ export default function CameraCapture() {
       setError('');
 
       try {
-        const data = await detectWaste(blob);
+        const data = await createAnalysis(blob, 'camera');
         const image = data.annotated_image_base64 || canvas.toDataURL('image/jpeg');
 
         setResult(data);
         setPhotoUrl(image);
-        saveHistoryItem({ counts: data.counts, image });
       } catch (err) {
         setError(err.message || 'Erro ao enviar a imagem ao backend.');
       } finally {

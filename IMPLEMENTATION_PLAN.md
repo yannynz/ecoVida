@@ -1,5 +1,64 @@
 # Implementation Plan - ECO Vida
 
+## 0. Status Executivo do Plano
+
+### 0.1 Estado Real em `2026-04-20`
+
+O plano abaixo ja nao representa apenas intencao. Parte relevante dele foi executada, validada e registrada em codigo, testes e relatorios.
+
+Resumo consolidado:
+
+- Fase 0: concluida e aceita localmente
+- Fase 1: concluida e aceita localmente
+- Fase 2: concluida e aceita localmente
+- Fase 3: concluida e aceita localmente
+- Fase 4: concluida e aceita localmente
+- Fase 5: parcial, ainda nao concluida
+- Fase 6: concluida e aceita localmente
+- Fase 7: concluida e aceita localmente
+- Fase 8: concluida e aceita localmente
+- Fase 9: nao iniciada funcionalmente
+- Fase 10: parcial, com cobertura forte nas fases executadas
+- Fase 11: parcial, mantida em atualizacao continua
+- Fase 12: nao iniciada
+
+### 0.2 Matriz de Status por Fase
+
+| Fase | Status | Situacao resumida |
+| --- | --- | --- |
+| 0 | concluida | taxonomia final congelada em `papel`, `plastico`, `vidro`, `metal`; dataset invalido arquivado |
+| 1 | concluida | estrutura do monorepo, `infra/`, `storage/`, `tests/` e navegacao documental prontas |
+| 2 | concluida | migracao inicial, contratos de tabela e sessao SQLite/PostgreSQL-like implementados |
+| 3 | concluida | JWT, refresh token, logout revogavel e `GET /auth/me` implementados |
+| 4 | concluida | onboarding persistido, dashboard minimo e perfil do usuario implementados |
+| 5 | parcial | frontend atual ja tem login/cadastro/dashboard/onboarding/perfil, mas ainda sem roteamento formal nem client split alvo |
+| 6 | concluida | analises persistidas, storage de artefatos, historico autenticado e detalhe de analise implementados |
+| 7 | concluida | relatorios PDF autenticados por analise, com persistencia e download minimo no frontend atual |
+| 8 | concluida | downloads oficiais trazidos, dataset materializado e treino inicial controlado executado |
+| 9 | pendente | `compose.yml`, healthchecks, boot integral e `docker compose up --build` ainda nao entregues |
+| 10 | parcial | suites das fases 0/1/2/3/4/6/7/8 existem e passam; ainda faltam testes das fases 9/12 |
+| 11 | parcial | documentacao principal ja acompanha o codigo, mas ainda nao e a documentacao final de stack pronta |
+| 12 | pendente | homologacao ponta a ponta com stack completa ainda depende de 9 |
+
+### 0.3 Fatos Fechados por Pesquisa Oficial
+
+Pesquisa refeita e usada para encerrar pontas abertas do plano:
+
+- HOWA v1 e oficialmente uma base de 6943 imagens com quatro classes `plastic`, `carton`, `glass` e `metal`, mas o download oficial depende de formulario manual:
+  - https://www.iuii.ua.es/datasets/howa/index.html
+- TACO v0.2 segue como fonte oficial aberta e reutilizavel, com `TACO.zip md5: 5c674548402b142d5a27a1f7b6a653f3`:
+  - https://zenodo.org/records/3354286
+- ZeroWaste possui distribuicao oficial no Zenodo, com senha de extracao publicada e hashes oficiais dos arquivos:
+  - `zerowaste-f-final.zip md5: e26e31a58080bca6782dca0e56074c5d`
+  - `zerowaste-w.zip md5: 7c4d3f5c875a1f25e252b0d81f3b6c1b`
+  - https://zenodo.org/records/6412647
+
+Conclusao operacional fechada:
+
+- TACO ja foi incorporado ao pipeline curado;
+- ZeroWaste ja foi baixado e validado por hash, mas ainda nao foi mapeado/materializado no dataset ativo desta rodada;
+- HOWA ja esta disponivel localmente em `datasets/raw/HOWA.zip`, mas ainda nao foi materializado no dataset ativo desta rodada.
+
 ## 1. Objetivo do Plano
 
 Este plano cobre a implementacao completa do estado alvo definido no `PRD.md` e no `SDS.md`, sem omitir etapas de arquitetura, dados, deploy, testes, documentacao e validacao.
@@ -18,6 +77,7 @@ Ele tambem explicita:
 - A stack alvo deve subir com `docker compose up --build`.
 - O primeiro boot deve instalar dependencias e treinar o modelo quando nao houver artefato pronto.
 - A entrega final de cada fase deve conter testes executados e relatorio de validacao.
+- Nenhuma fase sera marcada como concluida neste plano sem referencia cruzada com `docs/reports/phase-XX.md`, codigo e testes presentes no repositorio.
 
 ## 2.1 Baseline Tecnica Considerada
 
@@ -30,6 +90,22 @@ Este plano parte dos artefatos reais hoje presentes no repositorio:
 - `backend/app/utils.py`
 - `backend/app/requirements.txt`
 - `backend/Dockerfile`
+- `backend/app/core/config.py`
+- `backend/app/core/security.py`
+- `backend/app/core/taxonomy.py`
+- `backend/app/api/deps.py`
+- `backend/app/api/routes/auth.py`
+- `backend/app/api/routes/users.py`
+- `backend/app/db/base.py`
+- `backend/app/db/contracts.py`
+- `backend/app/db/session.py`
+- `backend/app/db/models/*.py`
+- `backend/app/schemas/auth.py`
+- `backend/app/schemas/user.py`
+- `backend/app/schemas/onboarding.py`
+- `backend/app/services/auth_service.py`
+- `backend/app/services/onboarding_service.py`
+- `backend/app/workers/training.py`
 
 ### Frontend Atual
 
@@ -37,7 +113,20 @@ Este plano parte dos artefatos reais hoje presentes no repositorio:
 - `frontend/package.json`
 - `frontend/src/main.jsx`
 - `frontend/src/App.jsx`
-- `frontend/src/CameraCapture.jsx`
+- `frontend/src/components/CameraCapture.jsx`
+- `frontend/src/components/ResultSummary.jsx`
+- `frontend/src/pages/LoginPage.jsx`
+- `frontend/src/pages/RegisterPage.jsx`
+- `frontend/src/pages/OnboardingPage.jsx`
+- `frontend/src/pages/DashboardPage.jsx`
+- `frontend/src/pages/ProfilePage.jsx`
+- `frontend/src/pages/UploadPage.jsx`
+- `frontend/src/pages/CameraPage.jsx`
+- `frontend/src/pages/HistoryPage.jsx`
+- `frontend/src/services/api.js`
+- `frontend/src/services/session.js`
+- `frontend/src/services/history.js`
+- `frontend/src/utils/labels.js`
 - `frontend/frontend-simple/index.html`
 - `frontend/frontend-simple/camera.html`
 - `frontend/frontend-simple/upload.html`
@@ -57,9 +146,18 @@ Este plano parte dos artefatos reais hoje presentes no repositorio:
 
 - `data.yaml`
 - `datasets/active_dataset.json`
+- `datasets/mappings/howa_to_ecovida_material_v1.json`
+- `datasets/mappings/taco_to_ecovida_material_v1.json`
+- `datasets/mappings/zerowaste_to_ecovida_material_v1.json`
 - `datasets/processed/ecovida-material-v1/`
+- `datasets/raw/HOWA.zip`
+- `datasets/raw/TACO.zip`
+- `datasets/raw/zerowaste-f-final.zip`
+- `datasets/raw/zerowaste-w.zip`
 - `backend/models/best.pt`
 - `backend/app/yolov8n.pt`
+- `storage/models/ecovida-material-v1/weights/best.pt`
+- `storage/training-runs/ecovida-material-v1/`
 
 ### Documentacao e Automacao
 
@@ -231,6 +329,8 @@ Dependencias atuais observadas:
 
 - `react`
 - `react-dom`
+- `vite`
+- `@vitejs/plugin-react`
 
 Referencia: `frontend/package.json:5-12`
 
@@ -522,6 +622,13 @@ O projeto sera considerado pronto quando:
 7. O historico e os relatorios estiverem persistidos por usuario.
 8. A entrega incluir testes automatizados e relatorio de validacao.
 
+Estado frente a essa definicao:
+
+- itens `1`, `3`, `5` e `6` estao parcialmente satisfeitos;
+- item `4` esta satisfeito apenas no runtime local/manual, nao no Compose;
+- item `7` esta satisfeito no runtime local atual, mas ainda nao homologado em stack Compose;
+- item `8` ainda depende das Fases 9, 10, 11 e 12 para fechamento global.
+
 ## 4. Fase 0 - Saneamento de Dominio e Baseline
 
 ### Objetivo
@@ -557,6 +664,12 @@ Atualizacao executada em `2026-04-19`:
 - a taxonomia foi congelada em `papel`, `plastico`, `vidro` e `metal`;
 - o dataset oficial passou a ser `ecovida-material-v1`;
 - a base antiga foi arquivada em `datasets/archived/invalid-local-v0/`.
+
+Status:
+
+- concluida
+- validada por `scripts/validate_dataset_contract.py`
+- referenciada em `docs/reports/phase-00.md`
 
 ## 5. Fase 1 - Reestruturacao de Repositorio
 
@@ -615,6 +728,11 @@ Preparar o monorepo para backend, frontend, infraestrutura e scripts.
 - script de validacao documental ainda passando;
 - smoke test da nova estrutura de pastas e scripts;
 - relatorio `docs/reports/phase-01.md`.
+
+Status:
+
+- concluida
+- validada por `scripts/validate_repo_structure.py` e `scripts/run_phase01_acceptance.py`
 
 ## 6. Fase 2 - Banco de Dados e Migracoes
 
@@ -685,6 +803,12 @@ Observacao importante:
 - teste de integracao de migracoes e CRUD minimo;
 - teste E2E do aceite da fase com reexecucao idempotente e cascade delete;
 - relatorio `docs/reports/phase-02.md`.
+
+Status:
+
+- concluida
+- validada por `scripts/validate_phase02_database.py` e `scripts/run_phase02_acceptance.py`
+- implementada localmente sobre SQLite, com contrato pronto para PostgreSQL na fase de Compose
 
 ## 7. Fase 3 - Autenticacao e Autorizacao
 
@@ -789,6 +913,12 @@ Observacao importante:
 - teste E2E de registro/login/logout;
 - relatorio `docs/reports/phase-03.md`.
 
+Status:
+
+- concluida
+- validada por `scripts/validate_phase03_auth.py` e `scripts/run_phase03_acceptance.py`
+- ainda dependente de endurecimento de CORS e integracao com as rotas de analise futuras
+
 ## 8. Fase 4 - Perfil e Onboarding
 
 ### Objetivo
@@ -816,6 +946,20 @@ Criar a area inicial do usuario e o tutorial de primeiro uso.
 - `frontend/src/pages/ProfilePage.jsx`
 - `frontend/src/services/auth.js`
 - `frontend/src/services/http.js`
+
+Execucao real observada:
+
+- `backend/app/schemas/user.py`: implementado
+- `backend/app/schemas/onboarding.py`: implementado
+- `backend/app/api/routes/users.py`: implementado
+- `backend/app/services/onboarding_service.py`: implementado
+- `backend/app/db/models/onboarding.py`: implementado
+- `frontend/src/pages/OnboardingPage.jsx`: implementado
+- `frontend/src/pages/DashboardPage.jsx`: implementado
+- `frontend/src/pages/ProfilePage.jsx`: implementado
+- `frontend/src/services/auth.js`: ainda nao implementado
+- `frontend/src/services/http.js`: ainda nao implementado
+- solucao provisoria atual: `frontend/src/services/api.js` concentra auth, onboarding, profile e detect
 
 ### Comunicacoes
 
@@ -860,6 +1004,12 @@ Criar a area inicial do usuario e o tutorial de primeiro uso.
 - teste E2E do fluxo primeiro acesso -> concluir onboarding -> dashboard;
 - relatorio `docs/reports/phase-04.md`.
 
+Status:
+
+- concluida
+- validada por `scripts/validate_phase04_onboarding.py` e `scripts/run_phase04_acceptance.py`
+- pendencia residual legitima: o frontend ainda nao migrou para roteamento formal e clients separados
+
 ## 9. Fase 5 - Frontend Oficial
 
 ### Objetivo
@@ -881,6 +1031,25 @@ Parceiro de frontend.
 7. Criar pagina de detalhe da analise.
 8. Criar fluxo de expiracao/renovacao de token.
 9. Definir tratamento de estados de loading e erro.
+
+Execucao real ate aqui:
+
+- stack final de fato permanece React + Vite
+- paginas publicas de login e registro existem
+- dashboard minimo existe
+- onboarding existe
+- perfil existe
+- fluxo de upload, camera e historico local existe
+- estados basicos de loading e erro existem nas paginas atuais
+
+Nao concluido nesta fase:
+
+- roteamento SPA formal
+- separacao de `http.js`, `auth.js`, `analyses.js` e `reports.js`
+- pagina de detalhe da analise persistida
+- renovacao automatica de token
+- dockerizacao propria do frontend
+- consolidacao visual final da `index` publica e da `home` autenticada
 
 ### Arquivos Atuais a Absorver ou Aposentar
 
@@ -952,6 +1121,12 @@ Parceiro de frontend.
 - validacao visual manual desktop e mobile;
 - relatorio `docs/reports/phase-05.md`.
 
+Status:
+
+- parcial
+- o frontend atual sustenta Fases 3 e 4, mas ainda nao pode ser marcado como SPA oficial final
+- a fase so fecha quando o parceiro consolidar roteamento, clients, detalhe, historico autenticado e Dockerfile proprio
+
 ## 10. Fase 6 - Pipeline de Analise Persistida
 
 ### Objetivo
@@ -973,6 +1148,26 @@ Transformar a inferencia atual em caso de uso autenticado persistido.
 6. Expor endpoint `POST /analyses`.
 7. Expor endpoint `GET /analyses`.
 8. Expor endpoint `GET /analyses/{id}`.
+
+Ponto de partida real ja pronto para esta fase:
+
+- `backend/app/model.py` e `backend/app/utils.py` ja encapsulam a inferencia basica
+- `backend/app/main.py` ja recebe imagem em `POST /detect`
+- `backend/app/db/models/analysis.py` ja existe no contrato de banco
+- `storage/uploads/` e `storage/annotated/` ja existem
+- frontend atual ja envia imagem e exibe retorno, mas ainda sem persistencia backend da analise
+
+Execucao real observada:
+
+- `backend/app/schemas/analysis.py`: implementado
+- `backend/app/api/routes/analyses.py`: implementado
+- `backend/app/services/analysis_service.py`: implementado
+- `backend/app/services/file_storage_service.py`: implementado
+- `backend/app/services/model_service.py`: implementado
+- a logica de inferencia foi isolada no `ModelService`
+- a analise autenticada agora persiste `source_image_path`, `annotated_image_path`, `counts_json`, `detections_json` e `model_version`
+- `frontend/src/pages/UploadPage.jsx` e `frontend/src/components/CameraCapture.jsx` passaram a criar analises persistidas
+- `frontend/src/pages/HistoryPage.jsx` passou a consumir `GET /analyses` e `GET /analyses/{id}`
 
 ### Arquivos Atuais Reaproveitaveis
 
@@ -1035,6 +1230,12 @@ Transformar a inferencia atual em caso de uso autenticado persistido.
 - teste E2E de criacao e visualizacao de analise;
 - relatorio `docs/reports/phase-06.md`.
 
+Status:
+
+- concluida
+- validada por `scripts/validate_phase06_analysis.py` e `scripts/run_phase06_acceptance.py`
+- serviu como base direta para a Fase 7, que ja foi concluida na rodada seguinte
+
 ## 11. Fase 7 - Relatorios
 
 ### Objetivo
@@ -1053,6 +1254,17 @@ Gerar e disponibilizar relatorios persistidos.
 3. Persistir referencia do relatorio.
 4. Disponibilizar download autenticado.
 5. Exibir acesso ao relatorio na pagina da analise e no historico.
+
+Ponto de partida real ja pronto para esta fase:
+
+- `backend/app/db/models/report.py` ja existe no contrato de banco
+- `storage/reports/` ja existe
+- a fase 6 ja preve o identificador de analise ao qual o relatorio sera vinculado
+
+Decisao fechada para reduzir ambiguidade:
+
+- o endpoint preferencial deve ser `GET /analyses/{analysis_id}/report`
+- `GET /reports/{report_id}` fica como opcional arquitetural e nao deve ser implementado antes do fluxo principal
 
 ### Arquivos a Criar ou Refatorar
 
@@ -1098,6 +1310,12 @@ Gerar e disponibilizar relatorios persistidos.
 - teste E2E de download do PDF;
 - relatorio `docs/reports/phase-07.md`.
 
+Status:
+
+- concluida
+- validada por `scripts/validate_phase07_reports.py` e `scripts/run_phase07_acceptance.py`
+- entrega PDF persistido por analise em `storage/reports/` e download autenticado em `GET /analyses/{analysis_id}/report`
+
 ## 12. Fase 8 - Treino Inicial Automatizado
 
 ### Objetivo
@@ -1113,6 +1331,23 @@ Automatizar o treino do modelo no primeiro boot.
 5. Registrar metadata do treino.
 6. Garantir codigo de saida correto.
 7. Integrar ao Compose como servico one-shot.
+
+Execucao real observada:
+
+- `infra/scripts/train_model.py`: implementado
+- `backend/app/workers/training.py`: implementado
+- `scripts/prepare_material_dataset.py`: implementado
+- `scripts/validate_phase08_training.py`: implementado
+- `scripts/run_phase08_acceptance.py`: implementado
+- downloads oficiais trazidos para `datasets/raw/`
+- dataset ativo materializado a partir de TACO
+- treino controlado executado em CPU com artefato final gerado em `storage/models/ecovida-material-v1/weights/best.pt`
+
+O que ainda falta para a fase fechar no alvo total:
+
+- integracao do treino ao Compose como servico one-shot
+- metadata mais rica do treino no proprio repositorio/artefato
+- eventual ampliacao do dataset curado com HOWA e ZeroWaste, quando operacionalmente viavel
 
 ### Arquivos a Criar
 
@@ -1153,6 +1388,11 @@ Automatizar o treino do modelo no primeiro boot.
 - smoke test do gating do modelo via Compose;
 - relatorio `docs/reports/phase-08.md`.
 
+Status:
+
+- concluida localmente
+- ainda nao concluida no contexto de Compose, porque a Fase 9 nao foi entregue
+
 ## 13. Fase 9 - Docker Compose Completo
 
 ### Objetivo
@@ -1167,6 +1407,20 @@ Orquestrar a stack completa com um unico comando.
 4. Configurar `depends_on` com condicoes corretas.
 5. Adicionar `.env.example`.
 6. Garantir builds reproduziveis.
+
+Pontas abertas fechadas por inspeção do estado atual:
+
+- `infra/compose/compose.yml` ainda nao existe
+- `backend/Dockerfile` ainda nao foi revisado para a nova arquitetura no contexto desta entrega
+- `frontend/Dockerfile` ainda nao existe
+- `.env.example` ainda nao existe
+- `infra/scripts/wait_for_db.sh` ainda nao existe
+- `infra/scripts/bootstrap.sh` ainda nao existe
+
+Conclusao:
+
+- esta fase continua totalmente pendente no sentido funcional
+- ela e hoje o maior bloqueio para o objetivo `docker compose up --build`
 
 ### Arquivos a Criar ou Refatorar
 
@@ -1199,6 +1453,11 @@ Orquestrar a stack completa com um unico comando.
 - E2E de disponibilidade ponta a ponta apos boot;
 - relatorio `docs/reports/phase-09.md`.
 
+Status:
+
+- pendente
+- depende diretamente da consolidacao de Fases 6 e 7 para ter valor de produto completo
+
 ## 14. Fase 10 - Testes Automatizados
 
 ### Objetivo
@@ -1218,6 +1477,20 @@ Estabelecer cobertura minima confiavel.
 4. Criar smoke tests de Compose.
 5. Criar validacao do fluxo principal autenticado.
 6. Incluir testes no processo de entrega.
+
+Execucao real observada:
+
+- testes unitarios, integracao, E2E e smoke ja existem para Fases 0, 1, 2, 3, 4 e 8
+- `python3 -m unittest discover -s tests -p 'test_*.py' -v` ja cobre 74 testes locais no estado atual
+- `frontend/package.json` ja expõe `npm run test:unit`
+- `frontend` ja builda localmente com `npm run build`
+
+O que ainda falta:
+
+- testes das futuras rotas de analise e relatorio
+- testes frontend de rotas reais da SPA final
+- smoke operacional de Compose completo
+- E2E de stack integral com boot automatizado
 
 ### Estrutura de Arquivos de Teste
 
@@ -1255,6 +1528,11 @@ Estabelecer cobertura minima confiavel.
 - relatorio consolidado de resultados;
 - publicacao de `docs/reports/phase-10.md`.
 
+Status:
+
+- parcial
+- a cultura de teste ja esta implantada; a fase fecha quando as fases pendentes tambem trouxerem suas suites
+
 ## 15. Fase 11 - Documentacao Final
 
 ### Objetivo
@@ -1269,6 +1547,18 @@ Fechar o ciclo entre implementacao e contexto.
 4. Registrar arquitetura final.
 5. Registrar plano de testes e validacao.
 6. Registrar troubleshooting de boot e treino.
+
+Execucao real observada:
+
+- `README.md`, `docs/HOME.md`, `docs/INDEX.md`, `PRD.md`, `SDS.md` e este plano ja acompanham a implementacao
+- `scripts/validate_docs.py` esta em uso ativo e verde
+- relatorios de fase existem de `phase-00.md` a `phase-12.md`
+
+O que ainda falta:
+
+- documentacao final de Compose e bootstrap integral
+- troubleshooting final de stack completa
+- consolidacao da arquitetura final depois das Fases 6, 7 e 9
 
 ### Arquivos Documentais a Fechar
 
@@ -1295,6 +1585,11 @@ Fechar o ciclo entre implementacao e contexto.
 - validar coerencia entre documento e testes existentes;
 - relatorio `docs/reports/phase-11.md`.
 
+Status:
+
+- parcial
+- suficiente para desenvolvimento atual, ainda nao suficiente para declarar documentacao final de produto pronto
+
 ## 16. Fase 12 - Homologacao Final
 
 ### Objetivo
@@ -1313,6 +1608,13 @@ Validar o produto como incremento integravel e demonstravel.
 8. Reiniciar stack e verificar persistencia.
 9. Reexecutar validador documental.
 
+Dependencias reais para a homologacao final:
+
+- Fase 7 concluida
+- Fase 9 concluida
+- Fase 10 consolidada
+- Fase 11 consolidada
+
 ### Entregaveis
 
 - relatorio final de homologacao;
@@ -1326,6 +1628,11 @@ Validar o produto como incremento integravel e demonstravel.
 - smoke operacional verde;
 - relatorio `docs/reports/phase-12.md`.
 
+Status:
+
+- pendente
+- nao pode ser antecipada sem persistencia real de analises, relatorios e Compose completo
+
 ## 17. Matriz de Dependencias
 
 ### Dependencias Criticas
@@ -1336,6 +1643,13 @@ Validar o produto como incremento integravel e demonstravel.
 - Fase 5 pode avancar em paralelo apos definicao da API de auth.
 - Fase 8 deve estar pronta antes da Fase 9 encerrar.
 - Fase 10 e 11 acompanham todas as fases, mas fecham formalmente antes da homologacao.
+
+Dependencia pratica consolidada no estado atual:
+
+- o proximo passo de maior retorno tecnico e Fase 9
+- Fase 9 deve vir imediatamente depois das Fases 6 e 7 ja entregues
+- Fase 5 pode continuar em paralelo no frontend, agora com contrato de relatorio estavel
+- Fase 5 pode seguir com o parceiro sem bloquear backend, desde que consuma contratos ja estabilizados
 
 ## 17.0 Matriz de Dependencias por Camada
 
@@ -1363,6 +1677,13 @@ Validar o produto como incremento integravel e demonstravel.
 - depende da definicao final de taxonomia
 - depende do dataset local
 - depende da politica de versionamento de artefatos
+
+Estado atual da camada de dados:
+
+- taxonomia final definida
+- dataset ativo materializado
+- treino inicial executado
+- incorporacao adicional de HOWA/ZeroWaste permanece opcional de melhoria, nao bloqueio absoluto do MVP tecnico
 
 ## 17.1 Matriz de Endpoints
 
@@ -1408,6 +1729,10 @@ Validar o produto como incremento integravel e demonstravel.
 7. Ao concluir: `POST /users/me/onboarding/complete`.
 8. Frontend navega para `/dashboard`.
 9. Dashboard carrega resumo: `GET /analyses`.
+
+Estado atual dessa sequencia:
+
+- etapas `2`, `3`, `4`, `5`, `6`, `7`, `8` e `9` ja existem de forma funcional, embora ainda sem roteamento formal SPA alvo
 
 ## 17.4 Mapa de Arquivos por Endpoint
 
@@ -1479,6 +1804,11 @@ Validar o produto como incremento integravel e demonstravel.
 5. Pagina consulta `GET /analyses/{analysis_id}`.
 6. Ao pedir PDF, frontend chama `GET /analyses/{analysis_id}/report`.
 
+Estado atual dessa sequencia:
+
+- hoje existe apenas `POST /detect` como fluxo nao persistido
+- esta sequencia continua como backlog direto de Fases 6 e 7
+
 ## 18. Requisitos de Relatorio por Fase
 
 Cada fase deve encerrar com:
@@ -1513,6 +1843,23 @@ Os comandos exatos dependem da stack final, mas a documentacao final deve expor,
 - comando de E2E;
 - comando de smoke operacional;
 - comando de validacao documental.
+
+Comandos ja padronizados no estado atual:
+
+- `python3 scripts/validate_docs.py`
+- `python3 scripts/validate_dataset_contract.py`
+- `python3 scripts/validate_phase02_database.py`
+- `python3 scripts/validate_phase03_auth.py`
+- `python3 scripts/validate_phase04_onboarding.py`
+- `python3 scripts/validate_phase08_training.py`
+- `python3 scripts/run_phase01_acceptance.py`
+- `python3 scripts/run_phase02_acceptance.py`
+- `python3 scripts/run_phase03_acceptance.py`
+- `python3 scripts/run_phase04_acceptance.py`
+- `python3 scripts/run_phase08_acceptance.py`
+- `python3 -m unittest discover -s tests -p 'test_*.py' -v`
+- `cd frontend && npm run test:unit`
+- `cd frontend && npm run build`
 
 ## 21. Referencias Operacionais Adicionais
 

@@ -75,14 +75,14 @@ Mantidos como reaproveitamento tecnico:
 
 - o contrato de dataset foi corrigido;
 - a taxonomia final ja esta congelada;
-- o download oficial foi concluido para `TACO.zip`, `zerowaste-f-final.zip` e `zerowaste-w.zip` em `datasets/raw/`;
+- o download oficial foi concluido para `HOWA.zip`, `TACO.zip`, `zerowaste-f-final.zip` e `zerowaste-w.zip` em `datasets/raw/`;
 - o dataset curado foi materializado localmente em `datasets/processed/ecovida-material-v1/`;
 - `prepared=true` em `datasets/active_dataset.json` confirma que o contrato ativo ja possui arquivos processados;
 - o treino inicial ja foi executado e gerou `storage/models/ecovida-material-v1/weights/best.pt`.
 
 ## Riscos Abertos
 
-- HOWA v1 continua dependente de acesso manual via formulario oficial;
+- HOWA v1 ja esta disponivel localmente em `datasets/raw/HOWA.zip`, mas ainda nao foi materializado no dataset curado;
 - ZeroWaste foi baixado e validado por hash, mas ainda nao foi incorporado ao pipeline curado desta rodada;
 - o frontend antigo ainda guarda historico local sem relacao com a persistencia final do produto.
 

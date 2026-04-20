@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import ResultSummary from '../components/ResultSummary';
-import { detectWaste } from '../services/api';
-import { saveHistoryItem } from '../services/history';
+import { createAnalysis } from '../services/api';
 
 export default function UploadPage({ onBack }) {
   const [file, setFile] = useState(null);
@@ -20,12 +19,11 @@ export default function UploadPage({ onBack }) {
     setError('');
 
     try {
-      const data = await detectWaste(file);
+      const data = await createAnalysis(file, 'upload');
       const preview = data.annotated_image_base64 || URL.createObjectURL(file);
 
       setResult(data);
       setImage(preview);
-      saveHistoryItem({ counts: data.counts, image: preview });
     } catch (err) {
       setError(err.message);
     } finally {

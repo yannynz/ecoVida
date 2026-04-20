@@ -36,6 +36,10 @@ Backend atual, com bootstrap de migracoes SQLite, auth JWT e inferencia:
 - `PATCH /users/me/profile`
 - `GET /users/me/onboarding`
 - `POST /users/me/onboarding/complete`
+- `POST /analyses`
+- `GET /analyses`
+- `GET /analyses/{id}`
+- `GET /analyses/{id}/report`
 - aliases legados: `POST /cadastro` e `POST /login`
 - `GET /health`
 - `POST /detect`
@@ -79,9 +83,24 @@ A Fase 4 tambem ja foi implementada e validada localmente com:
 - dashboard autenticado acoplado ao frontend atual;
 - consulta e atualizacao de perfil em `/users/me/profile`.
 
+A Fase 6 tambem ja foi implementada e validada localmente com:
+
+- analise autenticada persistida;
+- storage de imagem original e anotada;
+- historico autenticado em `/analyses`;
+- detalhe de analise em `/analyses/{id}`;
+- frontend atual consumindo historico persistido em vez de `localStorage` como fonte primaria.
+
+A Fase 7 tambem ja foi implementada e validada localmente com:
+
+- geracao idempotente de relatorio PDF por analise;
+- download autenticado em `/analyses/{id}/report`;
+- persistencia de artefato em `storage/reports`;
+- consumo minimo do download no historico atual do frontend.
+
 A Fase 8 ja tem a trilha minima executada:
 
-- downloads oficiais de `TACO.zip`, `zerowaste-f-final.zip` e `zerowaste-w.zip` em `datasets/raw/`;
+- downloads oficiais de `HOWA.zip`, `TACO.zip`, `zerowaste-f-final.zip` e `zerowaste-w.zip` em `datasets/raw/`;
 - dataset curado `ecovida-material-v1` materializado em `datasets/processed/ecovida-material-v1`;
 - treino inicial controlado gerando `storage/models/ecovida-material-v1/weights/best.pt`.
 

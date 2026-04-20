@@ -87,8 +87,9 @@ As seguintes mudancas passam a valer:
 ## Estado Atual
 
 - o contrato tecnico foi corrigido e validado;
-- os downloads oficiais de `TACO.zip`, `zerowaste-f-final.zip` e `zerowaste-w.zip` ja estao presentes em `datasets/raw/`;
+- os downloads oficiais de `HOWA.zip`, `TACO.zip`, `zerowaste-f-final.zip` e `zerowaste-w.zip` ja estao presentes em `datasets/raw/`;
 - os hashes locais bateram com os md5 publicados para TACO, `zerowaste-f-final.zip` e `zerowaste-w.zip`;
+- `HOWA.zip` tambem esta agora disponivel localmente no projeto, com md5 `b6614b20b9e36003fdca6291934ff130`;
 - `prepared=true` em `datasets/active_dataset.json` indica que o dataset ativo foi materializado com sucesso;
 - o treino inicial controlado ja gerou `storage/models/ecovida-material-v1/weights/best.pt`;
 - portanto, a remediacao semantica e a preparacao material minima ja estao concluidas.
@@ -97,7 +98,7 @@ As seguintes mudancas passam a valer:
 
 - a decisao anterior de tratar `30 classes` como canonicas fica encerrada;
 - onboarding, historico e relatorios podem agora ser desenhados sobre a taxonomia final de quatro classes;
-- o proximo ganho tecnico passa a ser a incorporacao adicional de HOWA e, se fizer sentido para o caso de uso, ZeroWaste ao pipeline curado.
+- o proximo ganho tecnico passa a ser a incorporacao adicional de HOWA, agora ja baixado localmente, e, se fizer sentido para o caso de uso, ZeroWaste ao pipeline curado.
 
 ## Referencias
 
