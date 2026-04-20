@@ -14,8 +14,8 @@ Esta e a porta de entrada da documentacao do projeto. Ela resume:
 O repositorio possui tres camadas principais em paralelo:
 
 - uma baseline web estatica/Flask em `legacy/flask-web/` com `index.html`, `home.html`, `telaCadastro.html`, `upload.html`, `app.py`, `database.py` e `usuarios.db`;
-- um backend FastAPI de inferencia em `backend/app/*`;
-- dois frontends em `frontend/`, sendo um React minimo e um HTML/JS mais funcional.
+- um backend FastAPI em `backend/app/*`, hoje com inferencia, migracoes SQLite, JWT, refresh token e `auth/me`;
+- dois frontends em `frontend/`, sendo um React/Vite em evolucao e um HTML/JS de referencia.
 
 Referencias:
 
@@ -25,7 +25,10 @@ Referencias:
 - `legacy/flask-web/upload.html:1-45`
 - `legacy/flask-web/app.py:1-52`
 - `legacy/flask-web/database.py:1-20`
-- `backend/app/main.py:9-79`
+- `backend/app/main.py:35-192`
+- `backend/app/db/session.py:11-155`
+- `backend/app/services/auth_service.py:75-283`
+- `backend/migrations/versions/0001_initial_schema.sql:1-62`
 - `frontend/src/CameraCapture.jsx:3-61`
 - `frontend/frontend-simple/camera.html:24-124`
 
@@ -47,12 +50,21 @@ Neste momento, o projeto passa a ter duas trilhas de execucao:
 - trilha frontend, a cargo do parceiro;
 - trilha backend/dados/infra/treino, a cargo desta trilha principal.
 
+Estado atual da execucao:
+
+- Fase 2 concluida e validada;
+- Fase 3 concluida e validada no backend e na sessao minima do frontend;
+- Fase 4 concluida e validada com onboarding, dashboard e perfil;
+- Fase 8 concluida e validada com dataset materializado e treino inicial controlado;
+- analises persistidas completas e Compose total seguem para fases posteriores.
+
 Referencias:
 
 - `PRD.md`
 - `SDS.md`
 - `IMPLEMENTATION_PLAN.md`
 - `docs/PHASE0_DECISIONS.md`
+- `docs/DATASET_REMEDIATION.md`
 
 ## Navegacao Recomendada
 
@@ -60,8 +72,9 @@ Referencias:
 2. Leia `PRD.md` para entender o produto alvo.
 3. Leia `SDS.md` para entender a arquitetura alvo e a baseline atual.
 4. Leia `IMPLEMENTATION_PLAN.md` para ver a ordem exata de implementacao.
-5. Leia `docs/PHASE0_DECISIONS.md` para as decisoes ja fechadas de dominio.
-6. Leia `docs/FRONTEND_PARTNER_GUIDE.md` para o escopo operacional do parceiro de frontend.
+5. Leia `docs/PHASE0_DECISIONS.md` para as decisoes ja fechadas e revisadas de dominio.
+6. Leia `docs/DATASET_REMEDIATION.md` e `datasets/README.md` para entender a troca do dataset incorreto pelo contrato `ecovida-material-v1`.
+7. Leia `docs/FRONTEND_PARTNER_GUIDE.md` para o escopo operacional do parceiro de frontend.
 
 ## Estado da Home e da Index
 
@@ -84,3 +97,7 @@ Para verificar a integridade minima da documentacao:
 ```bash
 python3 scripts/validate_docs.py
 ```
+
+## Risco Principal Atual
+
+O maior risco funcional do repositorio hoje deixou de ser o dataset e passou a ser a consolidacao da trilha de produto sobre a persistencia final: o contrato `ecovida-material-v1` ja foi materializado e treinado localmente, mas historico persistido, relatorios completos e Compose integral ainda dependem das fases seguintes. A trilha desta decisao esta em `docs/DATASET_REMEDIATION.md`, `datasets/README.md` e `IMPLEMENTATION_PLAN.md`.

@@ -5,6 +5,8 @@
 - `docs/HOME.md`: resumo e entrada principal
 - `docs/FRONTEND_PARTNER_GUIDE.md`: handoff do parceiro de frontend
 - `docs/PHASE0_DECISIONS.md`: decisoes fechadas da fase 0
+- `docs/DATASET_REMEDIATION.md`: diagnostico e correcao do dataset
+- `datasets/README.md`: contrato ativo do dataset e fontes oficiais
 - `PRD.md`: requisitos de produto
 - `SDS.md`: desenho tecnico e arquitetura
 - `IMPLEMENTATION_PLAN.md`: plano faseado de execucao
@@ -26,6 +28,16 @@
 ### Backend de Inference
 
 - `backend/app/main.py`
+- `backend/app/core/config.py`
+- `backend/app/core/security.py`
+- `backend/app/db/session.py`
+- `backend/app/db/base.py`
+- `backend/app/db/models/*.py`
+- `backend/app/schemas/auth.py`
+- `backend/app/api/deps.py`
+- `backend/app/api/routes/auth.py`
+- `backend/app/services/auth_service.py`
+- `backend/migrations/versions/0001_initial_schema.sql`
 - `backend/app/model.py`
 - `backend/app/utils.py`
 - `backend/app/requirements.txt`
@@ -35,13 +47,16 @@
 ### Frontend Secundario
 
 - `frontend/src/*`: React minimo
+- `frontend/src/services/session.js`: sessao local alinhada com auth JWT
 - `frontend/frontend-simple/*`: prototipo HTML/JS mais completo
 
 ### Dados
 
 - `data.yaml`
-- `images/`
-- `labels/`
+- `datasets/active_dataset.json`
+- `datasets/processed/ecovida-material-v1/`
+- `datasets/archived/invalid-local-v0/`
+- `docs/DATASET_REMEDIATION.md`
 
 ### Infra e Estrutura Minima Criadas
 
@@ -74,6 +89,7 @@
 - `legacy/flask-web/app.py`, `legacy/flask-web/database.py` e `legacy/flask-web/usuarios.db` como backend final;
 - frontend React atual como base incompleta;
 - historico em `localStorage`.
+- dataset local invalido como base final de treino.
 
 ## Nova Home e Nova Index
 
@@ -129,7 +145,13 @@ Responsabilidades alvo:
 - `legacy/flask-web/upload.html:12-42`
 - `legacy/flask-web/app.py:5-49`
 - `legacy/flask-web/database.py:4-18`
-- `backend/app/main.py:21-72`
+- `backend/app/main.py:19-157`
+- `backend/app/api/routes/auth.py:1-43`
+- `backend/app/services/auth_service.py:75-283`
+- `backend/app/db/session.py:11-155`
+- `backend/migrations/versions/0001_initial_schema.sql:1-62`
 - `frontend/src/App.jsx:4-10`
+- `frontend/src/services/api.js:1-84`
+- `frontend/src/services/session.js:1-81`
 - `frontend/frontend-simple/index.html:22-74`
 - `frontend/frontend-simple/history.html:28-86`

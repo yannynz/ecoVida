@@ -6,10 +6,10 @@ O ECO Vida deve evoluir de uma demonstracao local de inferencia para uma platafo
 
 O produto atual ainda nao atende esse objetivo. Hoje existem:
 
-- uma API FastAPI de inferencia (`backend/app/main.py:9-79`);
-- um frontend React minimo com captura por camera (`frontend/src/CameraCapture.jsx:3-61`);
+- uma API FastAPI com inferencia, cadastro/login simples e bootstrap de migracoes SQLite (`backend/app/main.py:19-157`, `backend/app/db/session.py:11-155`);
+- um frontend React/Vite com login, cadastro, home, camera, upload e historico local (`frontend/src/App.jsx:9-45`, `frontend/src/pages/LoginPage.jsx:4-72`, `frontend/src/pages/UploadPage.jsx:6-68`);
 - um frontend HTML/JS paralelo com camera, upload, historico local e exportacao PDF (`frontend/frontend-simple/camera.html:24-124`, `frontend/frontend-simple/upload.html:23-91`, `frontend/frontend-simple/history.html:20-86`);
-- um dataset YOLO e pesos prontos (`data.yaml:1-35`, `backend/models/best.pt`, `backend/app/yolov8n.pt`).
+- um contrato de dataset curado em `data.yaml` e `datasets/active_dataset.json`, alem de pesos tecnicos atuais (`backend/models/best.pt`, `backend/app/yolov8n.pt`).
 
 Este documento redefine o alvo do produto com base no pedido atual do projeto.
 
@@ -17,16 +17,18 @@ Este documento redefine o alvo do produto com base no pedido atual do projeto.
 
 Usuarios e gestores precisam identificar residuos com rapidez, registrar historico por usuario, gerar relatorios reutilizaveis e operar a plataforma localmente sem setup manual fragmentado.
 
-O problema hoje esta parcialmente resolvido apenas no nivel de inferencia isolada:
+O problema hoje esta apenas parcialmente resolvido:
 
-- nao existe login;
-- nao existe cadastro;
-- nao existe persistencia central;
-- nao existe area autenticada do usuario;
-- nao existe onboarding;
-- nao existe orquestracao completa via Compose;
-- nao existe treino automatizado no primeiro boot;
-- nao existe criterio formal de testes e validacao embutido no fluxo de entrega.
+- existe cadastro/login funcional com JWT e refresh token, mas a sessao do produto ainda nao esta completa;
+- existe auth JWT e refresh token, com area autenticada minima ja funcional, mas historico persistido e relatorios ainda nao estao completos;
+- existe persistencia central minima para usuarios e schema, mas ainda sem analises e relatorios conectados;
+- ainda nao existe area autenticada completa do usuario;
+- ja existe onboarding persistido de primeiro acesso;
+- ja existe area autenticada minima com dashboard e perfil;
+- ainda nao existe orquestracao completa via Compose;
+- ainda nao existe treino automatizado no primeiro boot;
+- o contrato do dataset ja foi corrigido, materializado localmente e submetido a treino inicial controlado;
+- existe criterio formal de testes e validacao, mas ele ainda precisa ser aplicado nas fases restantes do produto.
 
 ## 3. Objetivo do Produto
 
@@ -52,21 +54,20 @@ Entregar uma plataforma completa e inteligivel para deteccao de residuos em imag
 ### 4.1 Estado Atual
 
 - Existe uma baseline de autenticacao simples em Flask/SQLite em `legacy/flask-web/` com login, cadastro e redirecionamento para `home.html`, mas sem JWT, sem area autenticada real e sem segregacao de dados por usuario (`legacy/flask-web/app.py:5-49`, `legacy/flask-web/database.py:4-18`, `legacy/flask-web/index.html:35-72`, `legacy/flask-web/telaCadastro.html:46-91`, `legacy/flask-web/home.html:20-56`).
-- Backend sem autenticacao, sem banco e sem historico persistente (`backend/app/main.py:43-79`).
-- Frontend React incompleto e sem pipeline real de build (`frontend/package.json:9-12`).
+- O backend FastAPI atual ja faz bootstrap de schema SQLite, expõe `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/me`, além de `/health` e `/detect`, mas ainda nao persiste analises ou relatorios por usuario (`backend/app/main.py:57-192`, `backend/app/db/session.py:11-155`, `backend/migrations/versions/0001_initial_schema.sql:1-62`).
+- O backend atual ja grava senha com hash PBKDF2, emite access token JWT e persiste refresh token revogavel (`backend/app/core/security.py:13-128`, `backend/app/services/auth_service.py:75-283`).
+- O frontend React ja tem pipeline real de build em Vite e integra login/cadastro/upload/camera com o backend, com sessao local minima alinhada aos tokens (`frontend/package.json:13-19`, `frontend/src/services/api.js:1-84`, `frontend/src/services/session.js:1-81`).
 - Frontend simples com historico apenas em `localStorage` (`frontend/frontend-simple/js/api.js:23-45`).
+- O frontend React atual ainda guarda historico apenas em `localStorage` (`frontend/src/services/history.js:1-34`).
 - Exportacao de PDF apenas no navegador e sem vinculo a usuario (`frontend/frontend-simple/history.html:63-85`).
-- CORS aberto e sem protecao de sessao (`backend/app/main.py:12-18`).
-- Dataset com 30 classes e frontend simples assumindo 4 categorias finais (`data.yaml:1-35`, `frontend/frontend-simple/camera.html:41-47`).
+- CORS continua aberto e ainda nao ha protecao de sessao baseada em token (`backend/app/main.py:35-48`).
+- O dataset local antigo foi retirado do caminho ativo do produto por desalinhamento semantico, e o contrato correto passou a ser `ecovida-material-v1` (`data.yaml`, `datasets/active_dataset.json`, `docs/DATASET_REMEDIATION.md`).
 
-Decisao fechada na Fase 0:
+Atualizacao de dominio:
 
-- a taxonomia canonica do reconhecimento passa a ser a taxonomia de 30 classes do dataset;
-- agrupamentos de reciclabilidade passam a ser derivados, nao canonicos.
-
-Referencia:
-
-- `docs/PHASE0_DECISIONS.md`
+- a decisao original de usar as 30 classes como taxonomia canonica foi encerrada;
+- a taxonomia final do produto foi congelada em `papel`, `plastico`, `vidro` e `metal`;
+- a base antiga foi arquivada e a correcao formal do problema esta em `docs/DATASET_REMEDIATION.md` e `datasets/README.md`.
 
 ### 4.2 Estado Alvo
 
@@ -459,18 +460,25 @@ Referencia externa: https://docs.docker.com/compose/how-tos/startup-order/
 
 ### 12.2 Regra de Dominio Crtica
 
-A taxonomia de classes do modelo e a taxonomia exibida ao usuario precisam ser unificadas. Hoje ha desalinhamento entre `data.yaml:1-35` e a UX do frontend simples (`frontend/frontend-simple/camera.html:41-47`).
+A taxonomia de classes do modelo e a taxonomia exibida ao usuario agora passam a compartilhar o mesmo contrato:
+
+- `papel`
+- `plastico`
+- `vidro`
+- `metal`
 
 Decisao atual:
 
-- classes do modelo = fonte primaria de verdade;
-- categorias agregadas = camada secundaria futura.
+- o contrato semantico foi corrigido;
+- o dataset processado oficial passa a ser `ecovida-material-v1`;
+- o risco restante ja nao e de escolha de taxonomia, e sim de download, preparo e retreino.
 
 ## 13. Riscos e Restricoes
 
 - Treino automatico no primeiro boot pode demorar bastante.
-- O dataset atual usa 30 classes, enquanto a UX atual assume 4 categorias.
-- O frontend React atual nao esta pronto para ser o frontend oficial.
+- Os arquivos oficiais do dataset ainda precisam ser materializados localmente antes do treino final.
+- O frontend React atual ainda usa historico local e roteamento por estado local.
+- O frontend React atual ainda nao esta pronto para ser o frontend oficial completo.
 - O Dockerfile atual do backend nao representa a stack futura completa (`backend/Dockerfile:1-17`).
 - Historico atual em `localStorage` nao serve como base final de persistencia (`frontend/frontend-simple/js/api.js:23-45`).
 
@@ -498,18 +506,28 @@ O incremento principal sera considerado pronto quando:
 - `legacy/flask-web/telaCadastro.html:10-91`
 - `legacy/flask-web/app.py:5-49`
 - `legacy/flask-web/database.py:4-18`
-- `backend/app/main.py:9-79`
+- `backend/app/main.py:19-157`
+- `backend/app/services/auth_service.py:75-283`
+- `backend/app/core/config.py:1-47`
+- `backend/app/db/session.py:11-155`
+- `backend/app/core/security.py:13-38`
+- `backend/migrations/versions/0001_initial_schema.sql:1-62`
 - `backend/app/model.py:5-37`
 - `backend/app/utils.py:4-72`
 - `backend/Dockerfile:1-17`
 - `frontend/package.json:1-13`
-- `frontend/src/App.jsx:4-10`
+- `frontend/src/App.jsx:9-45`
+- `frontend/src/services/api.js:1-48`
+- `frontend/src/services/session.js:1-81`
+- `frontend/src/services/history.js:1-34`
 - `frontend/src/CameraCapture.jsx:3-61`
 - `frontend/frontend-simple/camera.html:24-124`
 - `frontend/frontend-simple/upload.html:23-91`
 - `frontend/frontend-simple/history.html:20-86`
 - `frontend/frontend-simple/js/api.js:7-45`
-- `data.yaml:1-35`
+- `data.yaml`
+- `datasets/active_dataset.json`
+- `datasets/mappings/howa_to_ecovida_material_v1.json`
 
 ### 15.2 Referencias Externas Oficiais
 
@@ -517,6 +535,11 @@ O incremento principal sera considerado pronto quando:
 - Docker Compose startup order: https://docs.docker.com/compose/how-tos/startup-order/
 - Docker Compose up: https://docs.docker.com/reference/cli/docker/compose/up/
 - Ultralytics YOLO docs: https://docs.ultralytics.com/
+- HOWA dataset: https://www.iuii.ua.es/datasets/howa/index.html
+- TACO dataset: https://zenodo.org/records/3354286
+- TACO official repository: https://github.com/pedropro/TACO
+- ZeroWaste official page: https://ai.bu.edu/zerowaste/
+- TrashNet official repository: https://github.com/garythung/trashnet
 
 ### 15.3 Referencia Local Consultada
 

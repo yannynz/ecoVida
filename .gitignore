@@ -14,6 +14,7 @@ backend/app/.venv/
 
 # Node
 node_modules/
+frontend/dist/
 
 # Local databases and runtime files
 *.db
@@ -26,10 +27,24 @@ Thumbs.db
 
 # Heavy local artifacts not suitable for normal Git commits
 artifacts/
-images/
-labels/
 backend/models/
 backend/app/yolov8n.pt
+datasets/raw/**
+datasets/processed/ecovida-material-v1/images/**
+datasets/processed/ecovida-material-v1/labels/**
+datasets/archived/invalid-local-v0/images/**
+datasets/archived/invalid-local-v0/labels/**
+storage/models/**
+storage/training-runs/**
+storage/ultralytics/**
+!datasets/raw/.gitkeep
+!datasets/processed/ecovida-material-v1/images/train/.gitkeep
+!datasets/processed/ecovida-material-v1/images/val/.gitkeep
+!datasets/processed/ecovida-material-v1/images/test/.gitkeep
+!datasets/processed/ecovida-material-v1/labels/train/.gitkeep
+!datasets/processed/ecovida-material-v1/labels/val/.gitkeep
+!datasets/processed/ecovida-material-v1/labels/test/.gitkeep
+!datasets/archived/invalid-local-v0/README.md
 
 # Logs
 *.log

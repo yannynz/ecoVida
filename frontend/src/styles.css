@@ -147,6 +147,16 @@ input {
   background: #707070;
 }
 
+.button.outline {
+  background: transparent;
+  border: 1px solid var(--green-dark);
+  color: var(--green-dark);
+}
+
+.button.outline:hover:not(:disabled) {
+  background: rgba(46, 125, 50, 0.08);
+}
+
 .button.compact {
   padding: 9px 12px;
 }
@@ -258,6 +268,65 @@ input {
 
 .result-card h3 {
   margin-top: 0;
+}
+
+.dashboard-card,
+.onboarding-card {
+  max-width: 560px;
+  width: 100%;
+}
+
+.status-banner {
+  align-items: center;
+  background: #eef7ee;
+  border: 1px solid #d8ead8;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding: 14px 16px;
+}
+
+.status-banner strong {
+  font-size: 14px;
+}
+
+.status-banner span {
+  color: var(--green-dark);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.onboarding-steps {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.onboarding-step {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  text-align: left;
+}
+
+.onboarding-step strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.onboarding-step p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.profile-card {
+  max-width: 420px;
+}
+
+.back-link {
+  margin-bottom: 16px;
 }
 
 .result-list {

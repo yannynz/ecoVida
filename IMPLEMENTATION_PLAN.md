@@ -56,8 +56,8 @@ Este plano parte dos artefatos reais hoje presentes no repositorio:
 ### Dados e Artefatos
 
 - `data.yaml`
-- `images/`
-- `labels/`
+- `datasets/active_dataset.json`
+- `datasets/processed/ecovida-material-v1/`
 - `backend/models/best.pt`
 - `backend/app/yolov8n.pt`
 
@@ -534,20 +534,29 @@ Remover ambiguidades antes de codificar.
 2. Decidir se o produto final exibira 30 classes ou categorias agregadas.
 3. Congelar a lista de artefatos atuais reaproveitaveis.
 4. Marcar `frontend/frontend-simple` como legado ou referencia temporaria.
-5. Revisar o dataset local e consistencia de `images/` e `labels/`.
+5. Revisar o dataset local e consistencia do contrato ativo em `data.yaml` e `datasets/active_dataset.json`.
+6. Suspender qualquer taxonomia canonica que dependa de dataset semanticamente invalido.
 
 ### Entregaveis
 
 - decisao de taxonomia;
 - decisao de frontend oficial;
 - inventario de reaproveitamento.
+- registro de remediacao do dataset em `docs/DATASET_REMEDIATION.md`.
 - `docs/PHASE0_DECISIONS.md`
 
 ### Testes e Validacao
 
 - validacao manual de consistencia entre `data.yaml`, UX alvo e relatorios;
+- auditoria visual minima do dataset local antes de aceitar sua taxonomia;
 - teste unitario para qualquer parser, mapper ou normalizador criado nesta fase;
 - relatorio `docs/reports/phase-00.md`.
+
+Atualizacao executada em `2026-04-19`:
+
+- a taxonomia foi congelada em `papel`, `plastico`, `vidro` e `metal`;
+- o dataset oficial passou a ser `ecovida-material-v1`;
+- a base antiga foi arquivada em `datasets/archived/invalid-local-v0/`.
 
 ## 5. Fase 1 - Reestruturacao de Repositorio
 
@@ -620,12 +629,14 @@ Introduzir persistencia central.
 3. Criar modelos de `users`, `refresh_tokens`, `user_onboarding`, `analyses`, `reports`.
 4. Configurar migracoes.
 5. Criar seeds minimos apenas se necessario.
+6. Garantir que a camada criada funcione localmente mesmo sem PostgreSQL ativo, desde que preserve o contrato de migracao para a etapa de Compose.
 
 ### Arquivos a Criar
 
 - `backend/alembic.ini` ou equivalente
 - `backend/migrations/`
 - `backend/app/db/base.py`
+- `backend/app/db/contracts.py`
 - `backend/app/db/session.py`
 - `backend/app/db/models/user.py`
 - `backend/app/db/models/refresh_token.py`
@@ -638,6 +649,21 @@ Introduzir persistencia central.
 - ORM/mapeamento
 - driver PostgreSQL
 - ferramenta de migracao
+
+### Execucao Atual da Fase
+
+Implementado nesta execucao:
+
+- runner equivalente de migracoes em `backend/app/db/session.py`;
+- schema inicial em `backend/migrations/versions/0001_initial_schema.sql`;
+- contrato tipado de tabelas em `backend/app/db/base.py` e `backend/app/db/models/*.py`;
+- adaptacao do backend atual para usar a tabela `users`;
+- hash de senha antecipado em `backend/app/core/security.py` para remover senha em texto puro do fluxo existente.
+
+Observacao importante:
+
+- a fase foi validada localmente em SQLite;
+- `DATABASE_URL` ja reconhece PostgreSQL, mas a conexao real via driver fica para a etapa de Compose.
 
 ### Dependencias de Fase
 
@@ -657,6 +683,7 @@ Introduzir persistencia central.
 - validar rollback/reexecucao se adotado;
 - teste unitario dos modelos utilitarios e config de sessao;
 - teste de integracao de migracoes e CRUD minimo;
+- teste E2E do aceite da fase com reexecucao idempotente e cascade delete;
 - relatorio `docs/reports/phase-02.md`.
 
 ## 7. Fase 3 - Autenticacao e Autorizacao
@@ -693,6 +720,22 @@ Implementar login, registro e sessao JWT.
 - biblioteca de hash de senha
 - biblioteca JWT
 - variaveis de ambiente para secrets e expiracao
+
+### Execucao Atual da Fase
+
+Implementado nesta execucao:
+
+- configuracao de auth em `backend/app/core/config.py`;
+- emissao e validacao de access token JWT em `backend/app/core/security.py`;
+- `AuthService` com registro, login, refresh, logout e `me` em `backend/app/services/auth_service.py`;
+- helpers de auth em `backend/app/api/deps.py` e `backend/app/api/routes/auth.py`;
+- publicacao dos endpoints da fase em `backend/app/main.py`;
+- alinhamento minimo do frontend com sessao local, novos endpoints e logout.
+
+Observacao importante:
+
+- o runtime local validado da fase 3 usa JWT implementado e testado em codigo proprio;
+- a fase 4 passou a acoplar essa auth ao onboarding, dashboard e perfil do frontend atual.
 
 ### Comunicacoes
 
@@ -1081,15 +1124,15 @@ Automatizar o treino do modelo no primeiro boot.
 ### Arquivos Atuais Relevantes
 
 - `data.yaml`
-- `images/`
-- `labels/`
+- `datasets/active_dataset.json`
+- `datasets/processed/ecovida-material-v1/`
 - `backend/models/best.pt`
 - `backend/app/yolov8n.pt`
 
 ### Dependencias Tecnicas
 
 - Ultralytics
-- dataset local em formato YOLO
+- dataset processado em formato YOLO dentro de `datasets/processed/ecovida-material-v1/`
 - politica de artefato final esperado
 
 ### Entregaveis

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { loadHistory, removeHistoryItem } from '../services/history';
+import { formatCountsSummary } from '../utils/labels';
 
 export default function HistoryPage({ onBack }) {
   const [items, setItems] = useState(() => loadHistory());
@@ -27,10 +28,7 @@ export default function HistoryPage({ onBack }) {
 
                 <div>
                   <strong>{new Date(item.ts).toLocaleString('pt-BR')}</strong>
-                  <p>
-                    Papel {item.counts?.papel || 0}, Plastico {item.counts?.plastico || 0},
-                    Vidro {item.counts?.vidro || 0}, Metal {item.counts?.metal || 0}
-                  </p>
+                  <p>{formatCountsSummary(item.counts)}</p>
                   <button className="button muted compact" type="button" onClick={() => handleRemove(index)}>
                     Remover
                   </button>

@@ -1,0 +1,51 @@
+{
+  "dataset_id": "ecovida-material-v1",
+  "status": "prepared",
+  "prepared": true,
+  "product_taxonomy": [
+    "papel",
+    "plastico",
+    "vidro",
+    "metal"
+  ],
+  "archived_invalid_dataset": "datasets/archived/invalid-local-v0",
+  "sources": [
+    {
+      "name": "HOWA v1",
+      "role": "primary_material_taxonomy",
+      "url": "https://www.iuii.ua.es/datasets/howa/index.html",
+      "license": "non-profit research or educational purposes"
+    },
+    {
+      "name": "TACO v0.2",
+      "role": "secondary_context_augmentation",
+      "url": "https://zenodo.org/records/3354286",
+      "license": "CC BY 4.0"
+    },
+    {
+      "name": "ZeroWaste",
+      "role": "future_industrial_mode",
+      "url": "https://ai.bu.edu/zerowaste/",
+      "license": "CC BY-NC 4.0"
+    },
+    {
+      "name": "TrashNet",
+      "role": "auxiliary_experimental_baseline",
+      "url": "https://github.com/garythung/trashnet",
+      "license": "MIT"
+    }
+  ],
+  "materialized_sources": [
+    {
+      "name": "TACO v0.2",
+      "status": "ready",
+      "stats": {
+        "papel": 256,
+        "plastico": 921,
+        "vidro": 53,
+        "metal": 312,
+        "images_total": 677
+      }
+    }
+  ]
+}

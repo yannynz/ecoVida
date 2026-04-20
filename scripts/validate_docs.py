@@ -14,6 +14,7 @@ REQUIRED_FILES = [
     ROOT / "docs" / "INDEX.md",
     ROOT / "docs" / "FRONTEND_PARTNER_GUIDE.md",
     ROOT / "docs" / "PHASE0_DECISIONS.md",
+    ROOT / "docs" / "DATASET_REMEDIATION.md",
     ROOT / "docs" / "TEST_STRATEGY.md",
     ROOT / "docs" / "PHASE_REPORT_TEMPLATE.md",
     ROOT / "PRD.md",
@@ -94,9 +95,19 @@ REQUIRED_KEYWORDS = {
     "PHASE0_DECISIONS.md": [
         "taxonomia",
         "30 classes",
+        "suspensa",
         "frontend oficial",
         "reaproveitamento",
         "dataset",
+    ],
+    "DATASET_REMEDIATION.md": [
+        "dataset",
+        "residuos",
+        "howa",
+        "taco",
+        "zerowaste",
+        "trashnet",
+        "remediacao",
     ],
     "TEST_STRATEGY.md": [
         "unitario",
@@ -122,6 +133,10 @@ REQUIRED_URLS = [
     "https://docs.docker.com/compose/how-tos/startup-order/",
     "https://docs.docker.com/reference/cli/docker/compose/up/",
     "https://docs.ultralytics.com/",
+    "https://www.iuii.ua.es/datasets/howa/index.html",
+    "https://zenodo.org/records/3354286",
+    "https://ai.bu.edu/zerowaste/",
+    "https://github.com/garythung/trashnet",
 ]
 
 

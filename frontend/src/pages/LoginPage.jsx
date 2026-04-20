@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { loginUser } from '../services/api';
+import { loginUser, saveSession } from '../services/api';
 
-export default function LoginPage({ onLogin, onGoToRegister }) {
+export default function LoginPage({ onLogin, onGoToRegister, errorMessage = '' }) {
   const [form, setForm] = useState({ email: '', senha: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -13,13 +13,14 @@ export default function LoginPage({ onLogin, onGoToRegister }) {
 
     try {
       const data = await loginUser(form);
+      const session = saveSession(data);
       const nome = data.usuario?.nome || form.email;
 
-      localStorage.setItem('usuario', form.email);
+      localStorage.setItem('usuario', data.usuario?.email || form.email);
       localStorage.setItem('usuarioNome', nome);
-      onLogin(nome);
-    } catch {
-      setError('Email ou senha invalidos. Confira seus dados e tente novamente.');
+      await onLogin(session?.user || data.usuario || { nome, email: form.email });
+    } catch (err) {
+      setError(err.message || 'Email ou senha invalidos. Confira seus dados e tente novamente.');
     } finally {
       setLoading(false);
     }
@@ -58,7 +59,7 @@ export default function LoginPage({ onLogin, onGoToRegister }) {
           </button>
         </form>
 
-        {error && <p className="message error">{error}</p>}
+        {(error || errorMessage) && <p className="message error">{error || errorMessage}</p>}
 
         <p className="footer-text">
           Nao tem conta?{' '}

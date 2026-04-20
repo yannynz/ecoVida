@@ -2,74 +2,94 @@
 
 ## Objetivo
 
-Registrar as decisoes de dominio e baseline fechadas na execucao da Fase 0.
+Registrar as decisoes de dominio e baseline fechadas para a Fase 0 e a revisao formal feita em `2026-04-19`.
 
-## Decisao 1 - Taxonomia Canonica
+## Historico da Decisao Original
 
-A taxonomia canonica de reconhecimento do projeto passa a ser a taxonomia de 30 classes declarada em `data.yaml`.
+A decisao original da Fase 0 tratou as 30 classes do `data.yaml` antigo como taxonomia canonica.
 
-Isso significa:
+Essa decisao fica registrada apenas como historico, porque a auditoria posterior mostrou um erro semantico serio:
 
-- o modelo reconhece classes de deteccao conforme o dataset;
-- qualquer agrupamento futuro em categorias maiores deve ser tratado como metadado derivado;
-- a classificacao derivada nao substitui a classe primaria reconhecida pelo modelo.
+- o `data.yaml` antigo misturava alimentos e objetos de consumo;
+- a amostra antes localizada em `images/train/60cfbe06c2014b76.jpg` mostrava banca de frutas;
+- isso nao descrevia o dominio de residuos do produto.
 
-Referencias:
+Por isso, a decisao original com `30 classes` foi suspensa.
 
-- `data.yaml:1-35`
-- `backend/app/model.py:17-37`
+## Decisao 1 - Taxonomia Canonica do Produto
 
-## Decisao 2 - Agrupamento de Reciclagem
+A taxonomia canonica do ECO Vida passa a ser:
 
-O agrupamento em categorias como papel, plastico, vidro e metal nao sera a taxonomia primaria do modelo.
+- `papel`
+- `plastico`
+- `vidro`
+- `metal`
 
-Ele pode ser introduzido depois como:
+Essas quatro classes deixam de ser apenas camada de apresentacao e passam a ser o contrato oficial do produto em:
 
-- camada de mapeamento derivada;
-- campo adicional de relatorio;
-- filtro de apresentacao.
+- `data.yaml`
+- `datasets/active_dataset.json`
 
-Motivo:
+## Decisao 2 - Fontes Oficiais de Dataset
 
-- o dataset atual nao foi definido originalmente em quatro classes;
-- a UX antiga de quatro categorias nao reflete o contrato atual do modelo.
+As fontes corretas selecionadas para compor o contrato `ecovida-material-v1` sao:
 
-## Decisao 3 - Frontend Oficial
+- HOWA v1 como base principal de taxonomia material: `https://www.iuii.ua.es/datasets/howa/index.html`
+- TACO v0.2 como base secundaria de contexto real: `https://zenodo.org/records/3354286`
+- ZeroWaste como referencia futura para modo industrial: `https://ai.bu.edu/zerowaste/`
+- TrashNet apenas como baseline auxiliar: `https://github.com/garythung/trashnet`
 
-O frontend oficial do produto sera a SPA evoluida em `frontend/src/`.
+## Decisao 3 - Arquivamento da Base Invalida
+
+O dataset local incorreto deixa de ocupar o caminho ativo do projeto.
+
+Ele deve permanecer apenas em:
+
+- `datasets/archived/invalid-local-v0/`
+
+O runtime do projeto nao deve mais depender de `images/` e `labels/` na raiz.
+
+## Decisao 4 - Frontend Oficial
+
+O frontend oficial do produto continua sendo a SPA em `frontend/src/`.
 
 Passam a ser apenas referencia:
 
 - `frontend/frontend-simple/*`
 - `legacy/flask-web/*`
 
-## Decisao 4 - Artefatos Reaproveitaveis
+## Decisao 5 - Artefatos Reaproveitaveis
 
 Mantidos como reaproveitamento tecnico:
 
 - `backend/app/model.py`
 - `backend/app/utils.py`
 - partes de `backend/app/main.py`
-- `frontend/src/CameraCapture.jsx`
+- `frontend/src/components/CameraCapture.jsx`
 - `frontend/frontend-simple/*` como referencia funcional
 - `legacy/flask-web/*` como referencia de fluxo
-- `data.yaml`
-- `images/`
-- `labels/`
+- `backend/models/best.pt`
+- `backend/app/yolov8n.pt`
 
-## Decisao 5 - Consistencia de Dataset Local
+## Estado Atual da Remediacao
 
-O `data.yaml` foi normalizado para uso local no repositório, removendo dependencia do caminho absoluto do Kaggle.
-
-Diretorios esperados:
-
-- `images/train`
-- `images/val`
-- `labels/train`
-- `labels/val`
+- o contrato de dataset foi corrigido;
+- a taxonomia final ja esta congelada;
+- o download oficial foi concluido para `TACO.zip`, `zerowaste-f-final.zip` e `zerowaste-w.zip` em `datasets/raw/`;
+- o dataset curado foi materializado localmente em `datasets/processed/ecovida-material-v1/`;
+- `prepared=true` em `datasets/active_dataset.json` confirma que o contrato ativo ja possui arquivos processados;
+- o treino inicial ja foi executado e gerou `storage/models/ecovida-material-v1/weights/best.pt`.
 
 ## Riscos Abertos
 
-- o modelo final ainda precisa ser avaliado contra a taxonomia definida;
-- o mapeamento derivado para categorias de reciclagem continua pendente;
-- o frontend antigo ainda mostra um dominio mais simples do que o modelo atual.
+- HOWA v1 continua dependente de acesso manual via formulario oficial;
+- ZeroWaste foi baixado e validado por hash, mas ainda nao foi incorporado ao pipeline curado desta rodada;
+- o frontend antigo ainda guarda historico local sem relacao com a persistencia final do produto.
+
+## Referencias
+
+- `data.yaml`
+- `datasets/active_dataset.json`
+- `datasets/mappings/howa_to_ecovida_material_v1.json`
+- `datasets/README.md`
+- `docs/DATASET_REMEDIATION.md`

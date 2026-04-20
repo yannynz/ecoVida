@@ -1,22 +1,50 @@
 # main.py
 from pathlib import Path
-import sqlite3
 import traceback, os, cv2, numpy as np
-from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi import FastAPI, File, Header, UploadFile, HTTPException
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
-DB_PATH = ROOT_DIR / "storage" / "usuarios.db"
 ULTRALYTICS_CONFIG_DIR = ROOT_DIR / "storage" / "ultralytics"
 ULTRALYTICS_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
 os.environ.setdefault("YOLO_CONFIG_DIR", str(ULTRALYTICS_CONFIG_DIR))
 
+from api.deps import AuthorizationError, get_current_user_from_header
+from api.routes.auth import (
+    serialize_auth_session,
+    serialize_logout_response,
+    serialize_me_response,
+    serialize_register_response,
+)
+from api.routes.users import serialize_onboarding, serialize_profile
+from core.config import load_auth_settings
+from db.session import bootstrap_database
 from model import Detector
+from schemas.onboarding import CompleteOnboardingInput
+from schemas.auth import LoginInput as LoginSchema
+from schemas.auth import RegisterInput as RegisterSchema
+from schemas.user import UpdateProfileInput
+from services.auth_service import (
+    AuthService,
+    DuplicateEmailError,
+    InvalidAccessTokenError,
+    InvalidCredentialsError,
+    InvalidRefreshTokenError,
+)
+from services.onboarding_service import (
+    InvalidProfileError,
+    OnboardingService,
+    UserProfileNotFoundError,
+)
 from utils import draw_boxes, encode_image_to_base64
 
 app = FastAPI(title='ECO Vida - Inference API')
+SETTINGS = load_auth_settings()
+DATABASE_URL = SETTINGS.database_url
+auth_service = AuthService(settings=SETTINGS, database_url=DATABASE_URL)
+onboarding_service = OnboardingService(database_url=DATABASE_URL)
 
 class LoginPayload(BaseModel):
     email: str
@@ -27,26 +55,25 @@ class CadastroPayload(LoginPayload):
     nome: str
 
 
-def get_connection():
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    return sqlite3.connect(DB_PATH)
+class RefreshPayload(BaseModel):
+    refresh_token: str
 
 
-def init_database():
-    with get_connection() as conn:
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS usuarios (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                nome TEXT NOT NULL,
-                email TEXT UNIQUE NOT NULL,
-                senha TEXT NOT NULL
-            )
-        """)
+class LogoutPayload(BaseModel):
+    refresh_token: str
+
+
+class ProfilePayload(BaseModel):
+    nome: str
+
+
+class CompleteOnboardingPayload(BaseModel):
+    versao: str = "v1"
 
 
 @app.on_event("startup")
 def startup():
-    init_database()
+    bootstrap_database(DATABASE_URL)
 
 # CORS habilitado para o seu front
 app.add_middleware(
@@ -63,9 +90,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# tenta carregar models/best.pt; se não existir, usa yolov8n.pt
-best_path = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "models", "best.pt"))
-model_path = best_path if os.path.exists(best_path) else "yolov8n.pt"
+trained_model_path = ROOT_DIR / "storage" / "models" / "ecovida-material-v1" / "weights" / "best.pt"
+legacy_model_path = ROOT_DIR / "backend" / "models" / "best.pt"
+fallback_model_path = Path(__file__).resolve().parent / "yolov8n.pt"
+
+if trained_model_path.exists():
+    model_path = str(trained_model_path)
+elif legacy_model_path.exists():
+    model_path = str(legacy_model_path)
+else:
+    model_path = str(fallback_model_path)
 
 detector = Detector(model_path=model_path, conf=0.20)  # pode ajustar p/ 0.15 se precisar
 
@@ -86,40 +120,123 @@ async def health():
     }
 
 
+@app.post("/auth/register")
 @app.post("/cadastro")
 async def cadastro(payload: CadastroPayload):
     try:
-        with get_connection() as conn:
-            conn.execute(
-                "INSERT INTO usuarios (nome, email, senha) VALUES (?, ?, ?)",
-                (payload.nome, payload.email, payload.senha),
+        user = auth_service.register_user(
+            RegisterSchema(
+                full_name=payload.nome,
+                email=payload.email,
+                password=payload.senha,
             )
+        )
+        return serialize_register_response(user)
+    except DuplicateEmailError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
-        return {"mensagem": "Usuario cadastrado com sucesso"}
-    except sqlite3.IntegrityError:
-        raise HTTPException(status_code=400, detail="Email ja cadastrado")
-
-
+@app.post("/auth/login")
 @app.post("/login")
 async def login(payload: LoginPayload):
-    with get_connection() as conn:
-        cursor = conn.execute(
-            "SELECT id, nome, email FROM usuarios WHERE email = ? AND senha = ?",
-            (payload.email, payload.senha),
+    try:
+        session = auth_service.login_user(
+            LoginSchema(
+                email=payload.email,
+                password=payload.senha,
+            )
         )
-        usuario = cursor.fetchone()
+        return serialize_auth_session(session, "Login OK")
+    except InvalidCredentialsError as exc:
+        raise HTTPException(status_code=401, detail=str(exc))
 
-    if not usuario:
-        raise HTTPException(status_code=401, detail="Credenciais invalidas")
 
-    return {
-        "mensagem": "Login OK",
-        "usuario": {
-            "id": usuario[0],
-            "nome": usuario[1],
-            "email": usuario[2],
-        },
-    }
+@app.post("/auth/refresh")
+async def refresh_session(payload: RefreshPayload):
+    try:
+        session = auth_service.refresh_session(payload.refresh_token)
+        return serialize_auth_session(session, "Refresh OK")
+    except InvalidRefreshTokenError as exc:
+        raise HTTPException(status_code=401, detail=str(exc))
+
+
+@app.post("/auth/logout")
+async def logout(payload: LogoutPayload):
+    try:
+        auth_service.logout(payload.refresh_token)
+        return serialize_logout_response()
+    except InvalidRefreshTokenError as exc:
+        raise HTTPException(status_code=401, detail=str(exc))
+
+
+@app.get("/auth/me")
+async def auth_me(authorization: str | None = Header(default=None, alias="Authorization")):
+    try:
+        user = get_current_user_from_header(auth_service, authorization)
+        return serialize_me_response(user)
+    except (AuthorizationError, InvalidAccessTokenError) as exc:
+        raise HTTPException(status_code=401, detail=str(exc))
+
+
+@app.get("/users/me/profile")
+async def get_my_profile(authorization: str | None = Header(default=None, alias="Authorization")):
+    try:
+        user = get_current_user_from_header(auth_service, authorization)
+        profile = onboarding_service.get_profile(user.id)
+        return serialize_profile(profile)
+    except (AuthorizationError, InvalidAccessTokenError) as exc:
+        raise HTTPException(status_code=401, detail=str(exc))
+    except UserProfileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.patch("/users/me/profile")
+async def update_my_profile(
+    payload: ProfilePayload,
+    authorization: str | None = Header(default=None, alias="Authorization"),
+):
+    try:
+        user = get_current_user_from_header(auth_service, authorization)
+        profile = onboarding_service.update_profile(
+            user.id,
+            UpdateProfileInput(full_name=payload.nome),
+        )
+        return serialize_profile(profile)
+    except (AuthorizationError, InvalidAccessTokenError) as exc:
+        raise HTTPException(status_code=401, detail=str(exc))
+    except InvalidProfileError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except UserProfileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.get("/users/me/onboarding")
+async def get_my_onboarding(authorization: str | None = Header(default=None, alias="Authorization")):
+    try:
+        user = get_current_user_from_header(auth_service, authorization)
+        onboarding_state = onboarding_service.get_onboarding_state(user.id)
+        return serialize_onboarding(onboarding_state)
+    except (AuthorizationError, InvalidAccessTokenError) as exc:
+        raise HTTPException(status_code=401, detail=str(exc))
+    except UserProfileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.post("/users/me/onboarding/complete")
+async def complete_my_onboarding(
+    payload: CompleteOnboardingPayload,
+    authorization: str | None = Header(default=None, alias="Authorization"),
+):
+    try:
+        user = get_current_user_from_header(auth_service, authorization)
+        onboarding_state = onboarding_service.complete_onboarding(
+            user.id,
+            CompleteOnboardingInput(version=payload.versao),
+        )
+        return serialize_onboarding(onboarding_state)
+    except (AuthorizationError, InvalidAccessTokenError) as exc:
+        raise HTTPException(status_code=401, detail=str(exc))
+    except UserProfileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
 
 
 @app.post("/detect")

@@ -28,48 +28,57 @@ Essa camada nao deve ser tratada como arquitetura final, mas precisa ser documen
 
 ### 2.1 Backend Atual
 
-O backend atual e um unico modulo FastAPI com duas rotas:
+O backend atual continua concentrado em `backend/app/main.py`, mas ja avancou para um estado intermediario com:
 
-- `/health` (`backend/app/main.py:26-40`);
-- `/detect` (`backend/app/main.py:43-79`).
+- bootstrap de schema SQLite no startup (`backend/app/main.py:57-59`, `backend/app/db/session.py:118-155`);
+- `/auth/register` e `/auth/login` sobre `users` (`backend/app/main.py:99-126`);
+- `/auth/refresh`, `/auth/logout` e `/auth/me` (`backend/app/main.py:129-153`);
+- aliases legados `/cadastro` e `/login` ainda mantidos;
+- `/health` (`backend/app/main.py:82-96`);
+- `/detect` (`backend/app/main.py:156-192`).
 
-O modelo e carregado no startup do modulo por `Detector(model_path=model_path, conf=0.20)` (`backend/app/main.py:21-24`).
+O modelo continua sendo carregado no startup por `Detector(model_path=model_path, conf=0.20)` (`backend/app/main.py:50-54`).
 
 ### 2.2 Frontends Atuais
 
-- Frontend React minimo: `frontend/index.html`, `frontend/src/main.jsx`, `frontend/src/App.jsx`, `frontend/src/CameraCapture.jsx`.
+- Frontend React/Vite em evolucao: `frontend/index.html`, `frontend/src/main.jsx`, `frontend/src/App.jsx`, `frontend/src/pages/*`, `frontend/src/components/*`, `frontend/src/services/*`.
 - Frontend simples legado/prototipo: `frontend/frontend-simple/*`.
 
-O frontend React ainda nao possui build real, pois `frontend/package.json:9-12` tem script placeholder.
+O frontend React ja possui build real e paginas funcionais de login, cadastro, home, upload, camera e history (`frontend/package.json:14-19`, `frontend/src/App.jsx:9-55`), e agora ja salva sessao minima com tokens (`frontend/src/services/session.js:1-81`), mas ainda nao possui roteamento formal nem onboarding.
 
 ### 2.3 Persistencia Atual
 
-Nao existe persistencia no backend.
+Ja existe uma base de persistencia central minima da Fase 2:
 
-O historico atual e apenas local no navegador (`frontend/frontend-simple/js/api.js:23-45`).
+- contrato de schema em `backend/app/db/base.py`;
+- sessao e migracoes em `backend/app/db/session.py:11-155`;
+- migracao inicial em `backend/migrations/versions/0001_initial_schema.sql:1-62`.
+
+Essa persistencia hoje sustenta cadastro, login, refresh token e `auth/me`, mas analises, historico autenticado e relatorios ainda nao estao ligados aos endpoints finais do produto.
 
 ### 2.4 Seguranca Atual
 
-- sem autenticacao;
-- sem autorizacao;
-- sem hash de senha;
-- sem tokens;
-- CORS permissivo (`backend/app/main.py:12-18`).
+- existe autenticacao com email e senha;
+- existe hash de senha em PBKDF2 (`backend/app/core/security.py:13-38`);
+- existe access token JWT assinado (`backend/app/core/security.py:61-128`);
+- existe refresh token persistido e revogavel (`backend/app/services/auth_service.py:137-203`);
+- existe rota protegida por bearer token em `/auth/me` (`backend/app/main.py:147-153`);
+- CORS continua permissivo (`backend/app/main.py:61-74`).
 
 ### 2.5 Dados e Modelo
 
-- `data.yaml:1-35` declara 30 classes.
+- `data.yaml` agora declara 4 classes canonicas do produto: `papel`, `plastico`, `vidro` e `metal`.
+- `datasets/active_dataset.json` registra a origem oficial do contrato `ecovida-material-v1`.
 - `backend/models/best.pt` e o peso customizado preferencial.
 - `backend/app/yolov8n.pt` e o fallback.
 
-Decisao fechada na Fase 0:
-
-- `data.yaml` passa a usar `path: .` para compatibilidade com treino local no repositorio;
-- a taxonomia de 30 classes e a taxonomia canonica de inferencia.
+O problema semantico original do dataset foi resolvido no contrato, a base final ja foi preparada localmente e o primeiro treino controlado ja foi executado.
 
 Referencia:
 
 - `docs/PHASE0_DECISIONS.md`
+- `docs/DATASET_REMEDIATION.md`
+- `datasets/README.md`
 
 ## 3. Principais Problemas Tecnicos da Baseline
 
@@ -81,18 +90,20 @@ O PRD anterior passou a listar login e persistencia como se ja existissem, mas i
 
 Ha uma UI legada na raiz, um frontend React incipiente e um frontend HTML/JS mais completo em `frontend/frontend-simple`, sem uma decisao oficial.
 
-### 3.3 Persistencia ausente
+### 3.3 Persistencia parcial
 
-Nao ha banco, migracoes nem armazenamento duravel do historico do usuario.
+Ja ha banco e migracoes no nivel de schema, mas ainda nao existe armazenamento duravel do historico autenticado nem dos relatorios via API final.
 
 ### 3.4 Dominio inconsistente
 
-O dataset aponta 30 classes, enquanto a UX atual simplifica em 4 categorias fixas.
+O desalinhamento original entre modelo e UX foi encerrado no nivel de contrato.
 
-A inconsistencia foi tratada como decisao de fase:
+A taxonomia final do produto agora e de quatro classes fixas:
 
-- manter 30 classes como verdade primaria do modelo;
-- tratar categorias de reciclabilidade como derivacao futura.
+- `papel`
+- `plastico`
+- `vidro`
+- `metal`
 
 ### 3.5 Empacotamento insuficiente
 
@@ -110,6 +121,36 @@ Arquitetura alvo proposta:
 4. Servico de treino one-shot.
 5. Volumes compartilhados para artefatos do modelo e arquivos gerados.
 6. Docker Compose como orquestrador unico.
+
+## 4.5 Estado Implementado na Fase 2
+
+O que ja foi executado no codigo:
+
+- migracao inicial das tabelas `users`, `refresh_tokens`, `user_onboarding`, `analyses` e `reports` (`backend/migrations/versions/0001_initial_schema.sql:1-62`);
+- sessao local com `DATABASE_URL` e bootstrap de migracoes (`backend/app/db/session.py:28-155`);
+- hash de senha em modulo reaproveitavel (`backend/app/core/security.py:13-38`);
+- adaptacao do backend atual para usar `users` em vez da tabela legada `usuarios` (`backend/app/main.py:73-118`).
+
+Limitacao atual:
+
+- o runtime validado da fase 2 e SQLite;
+- a URL de PostgreSQL ja e reconhecida, mas a conexao real com driver/migrator fica para a etapa de Compose.
+
+## 4.6 Estado Implementado na Fase 3
+
+O que ja foi executado no codigo:
+
+- configuracao de auth em `backend/app/core/config.py`;
+- emissao e validacao de access token JWT em `backend/app/core/security.py`;
+- persistencia e revogacao de refresh token em `backend/app/services/auth_service.py`;
+- endpoints `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout` e `GET /auth/me` em `backend/app/main.py`;
+- sessao local minima do frontend em `frontend/src/services/session.js`.
+
+Limitacoes atuais:
+
+- a autenticacao ainda nao foi acoplada aos endpoints de analise/historico;
+- o frontend ainda nao tem roteamento autenticado formal;
+- onboarding e area do usuario ficam para a fase 4.
 
 ## 4.4 Divisao de Execucao do Projeto
 
@@ -420,6 +461,24 @@ Toda `analysis` deve pertencer a um `user`.
 Todo `report` deve pertencer a uma `analysis`.
 Toda consulta autenticada deve filtrar por `user_id`.
 
+## 6.3 Remediacao do Dataset
+
+O dataset ativo do produto agora e o contrato curado `ecovida-material-v1`.
+
+Composicao definida:
+
+- HOWA v1 como base principal de taxonomia material: https://www.iuii.ua.es/datasets/howa/index.html
+- TACO v0.2 como fonte secundaria de contexto real: https://zenodo.org/records/3354286
+- ZeroWaste como referencia futura para modo industrial: https://ai.bu.edu/zerowaste/
+- TrashNet apenas como baseline auxiliar: https://github.com/garythung/trashnet
+
+Conclusao tecnica:
+
+- a taxonomia final do produto ja foi validada no nivel de contrato;
+- onboarding, relatorios e historico podem assumir quatro classes canonicas;
+- a materializacao local de `ecovida-material-v1` ja foi executada;
+- o treino inicial controlado ja gerou `storage/models/ecovida-material-v1/weights/best.pt`.
+
 ## 7. Arquitetura do Frontend Alvo
 
 ## 7.1 Direcao Arquitetural
@@ -703,7 +762,7 @@ Treino automatico no primeiro boot aumenta significativamente o tempo de subida.
 
 ### 13.2 Dominio de classes
 
-A taxonomia atual precisa ser redefinida antes da implementacao final da UX e dos relatorios.
+A taxonomia ja foi redefinida em `papel`, `plastico`, `vidro` e `metal`.
 
 ### 13.3 Complexidade de sessao
 
@@ -733,15 +792,22 @@ Imagens anotadas e PDFs podem aumentar consumo de disco.
 - `legacy/flask-web/telaCadastro.html:10-91`
 - `legacy/flask-web/app.py:5-49`
 - `legacy/flask-web/database.py:4-18`
-- `backend/app/main.py:9-79`
+- `backend/app/main.py:19-157`
+- `backend/app/db/session.py:11-155`
+- `backend/app/core/security.py:13-38`
+- `backend/migrations/versions/0001_initial_schema.sql:1-62`
 - `backend/app/model.py:5-37`
 - `backend/app/utils.py:4-72`
 - `backend/Dockerfile:1-17`
-- `frontend/package.json:1-13`
+- `frontend/package.json:1-18`
+- `frontend/src/App.jsx:9-45`
+- `frontend/src/services/api.js:1-48`
 - `frontend/src/CameraCapture.jsx:3-61`
 - `frontend/frontend-simple/history.html:20-86`
 - `frontend/frontend-simple/js/api.js:23-45`
-- `data.yaml:1-35`
+- `data.yaml`
+- `datasets/active_dataset.json`
+- `datasets/mappings/howa_to_ecovida_material_v1.json`
 
 ### 15.2 Referencias Externas Oficiais
 
@@ -749,6 +815,11 @@ Imagens anotadas e PDFs podem aumentar consumo de disco.
 - Docker Compose startup order: https://docs.docker.com/compose/how-tos/startup-order/
 - Docker Compose up: https://docs.docker.com/reference/cli/docker/compose/up/
 - Ultralytics docs: https://docs.ultralytics.com/
+- HOWA dataset: https://www.iuii.ua.es/datasets/howa/index.html
+- TACO dataset: https://zenodo.org/records/3354286
+- TACO official repository: https://github.com/pedropro/TACO
+- ZeroWaste official page: https://ai.bu.edu/zerowaste/
+- TrashNet official repository: https://github.com/garythung/trashnet
 
 ### 15.3 Referencias Locais Consultadas
 
