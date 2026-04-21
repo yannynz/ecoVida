@@ -23,9 +23,65 @@ body {
   color: var(--text);
 }
 
+a {
+  color: inherit;
+}
+
 button,
 input {
   font: inherit;
+}
+
+.app-frame {
+  min-height: 100vh;
+}
+
+.app-header {
+  align-items: center;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(150px, 1fr) auto auto;
+  padding: 14px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.app-header > div {
+  display: grid;
+  gap: 2px;
+}
+
+.app-header strong {
+  color: var(--green-dark);
+}
+
+.app-header span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.app-nav a {
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 12px;
+  text-decoration: none;
+}
+
+.app-nav a.active {
+  background: #eef7ee;
+  color: var(--green-dark);
 }
 
 .auth-shell,
@@ -390,6 +446,15 @@ input {
 }
 
 @media (max-width: 850px) {
+  .app-header {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+
+  .app-nav {
+    justify-content: flex-start;
+  }
+
   .app-shell.wide {
     display: flex;
     flex-direction: column;

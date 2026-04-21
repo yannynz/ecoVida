@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import ResultSummary from '../components/ResultSummary';
 import { createAnalysis } from '../services/api';
 
-export default function UploadPage({ onBack }) {
+export default function UploadPage() {
+  const navigate = useNavigate();
   const [file, setFile] = useState(null);
   const [result, setResult] = useState(null);
   const [image, setImage] = useState('');
@@ -34,7 +36,7 @@ export default function UploadPage({ onBack }) {
   return (
     <main className="app-shell wide">
       <section className="panel">
-        <button className="link-button back-link" type="button" onClick={onBack}>
+        <button className="link-button back-link" type="button" onClick={() => navigate('/dashboard')}>
           Voltar
         </button>
 

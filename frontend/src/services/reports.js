@@ -1,13 +1,8 @@
-import { buildAuthorizationHeaders } from './session.js';
-
-const API_BASE_URL = (import.meta.env?.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
+import { apiFetch, API_BASE_URL } from './http.js';
 
 export async function fetchAnalysisReport(analysisId) {
-  const response = await fetch(`${API_BASE_URL}/analyses/${analysisId}/report`, {
+  const response = await apiFetch(`${API_BASE_URL}/analyses/${analysisId}/report`, {
     method: 'GET',
-    headers: {
-      ...buildAuthorizationHeaders(),
-    },
   });
 
   if (!response.ok) {

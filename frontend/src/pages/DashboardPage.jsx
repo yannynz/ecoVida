@@ -1,16 +1,14 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../app/providers';
 
-export default function DashboardPage({ user, onboarding, onNavigate, onLogout }) {
+export default function DashboardPage() {
+  const { currentUser: user, onboarding } = useAuth();
+  const navigate = useNavigate();
+
   return (
     <main className="app-shell">
       <section className="home-card dashboard-card">
-        <div className="top-bar">
-          <span>{user?.nome || user?.email || 'Usuario'}</span>
-          <button className="link-button" type="button" onClick={onLogout}>
-            Sair
-          </button>
-        </div>
-
         <h1 className="brand-title">Eco Vida</h1>
 
         <p className="description">
@@ -23,16 +21,16 @@ export default function DashboardPage({ user, onboarding, onNavigate, onLogout }
         </div>
 
         <div className="button-stack">
-          <button className="button" type="button" onClick={() => onNavigate('upload')}>
+          <button className="button" type="button" onClick={() => navigate('/upload')}>
             Upload da imagem
           </button>
-          <button className="button secondary" type="button" onClick={() => onNavigate('camera')}>
+          <button className="button secondary" type="button" onClick={() => navigate('/camera')}>
             Tirar foto
           </button>
-          <button className="button muted" type="button" onClick={() => onNavigate('history')}>
+          <button className="button muted" type="button" onClick={() => navigate('/history')}>
             Historico de analises
           </button>
-          <button className="button outline" type="button" onClick={() => onNavigate('profile')}>
+          <button className="button outline" type="button" onClick={() => navigate('/profile')}>
             Meu perfil
           </button>
         </div>

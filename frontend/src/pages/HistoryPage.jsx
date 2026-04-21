@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { getAnalysis, listAnalyses } from '../services/api';
 import { downloadAnalysisReport } from '../services/reports';
 import { formatCountsSummary } from '../utils/labels';
 
-export default function HistoryPage({ onBack }) {
+export default function HistoryPage() {
+  const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [selectedAnalysis, setSelectedAnalysis] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -67,7 +69,7 @@ export default function HistoryPage({ onBack }) {
   return (
     <main className="app-shell wide">
       <section className="panel">
-        <button className="link-button back-link" type="button" onClick={onBack}>
+        <button className="link-button back-link" type="button" onClick={() => navigate('/dashboard')}>
           Voltar
         </button>
 

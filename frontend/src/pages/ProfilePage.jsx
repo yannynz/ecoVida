@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../app/providers';
 import { updateMyProfile } from '../services/api';
 
-export default function ProfilePage({ user, onBack, onSaved }) {
+export default function ProfilePage() {
+  const { currentUser: user, updateCurrentUser } = useAuth();
+  const navigate = useNavigate();
   const [name, setName] = useState(user?.nome || '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -16,7 +20,7 @@ export default function ProfilePage({ user, onBack, onSaved }) {
     try {
       const data = await updateMyProfile({ nome: name });
       setSuccess('Perfil atualizado com sucesso.');
-      onSaved(data.perfil);
+      updateCurrentUser(data.perfil);
     } catch (err) {
       setError(err.message || 'Nao foi possivel atualizar o perfil.');
     } finally {
@@ -27,7 +31,7 @@ export default function ProfilePage({ user, onBack, onSaved }) {
   return (
     <main className="app-shell">
       <section className="auth-card profile-card">
-        <button className="link-button back-link" type="button" onClick={onBack}>
+        <button className="link-button back-link" type="button" onClick={() => navigate('/dashboard')}>
           Voltar
         </button>
 
