@@ -24,8 +24,9 @@ A taxonomia canonica do ECO Vida passa a ser:
 - `plastico`
 - `vidro`
 - `metal`
+- `lixo_geral`
 
-Essas quatro classes deixam de ser apenas camada de apresentacao e passam a ser o contrato oficial do produto em:
+Essas cinco classes deixam de ser apenas camada de apresentacao e passam a ser o contrato oficial do produto em:
 
 - `data.yaml`
 - `datasets/active_dataset.json`
@@ -36,6 +37,8 @@ As fontes corretas selecionadas para compor o contrato `ecovida-material-v1` sao
 
 - HOWA v1 como base principal de taxonomia material: `https://www.iuii.ua.es/datasets/howa/index.html`
 - TACO v0.2 como base secundaria de contexto real: `https://zenodo.org/records/3354286`
+- pLitterStreet como referencia futura para borda de rua: `https://zenodo.org/records/8288500`
+- StreetView-Waste como referencia futura para lixo e contentores em cena urbana: `https://streetview-waste.di.ubi.pt/`
 - ZeroWaste como referencia futura para modo industrial: `https://ai.bu.edu/zerowaste/`
 - TrashNet apenas como baseline auxiliar: `https://github.com/garythung/trashnet`
 
@@ -82,8 +85,8 @@ Mantidos como reaproveitamento tecnico:
 
 ## Riscos Abertos
 
-- HOWA v1 ja esta disponivel localmente em `datasets/raw/HOWA.zip`, mas ainda nao foi materializado no dataset curado;
 - ZeroWaste foi baixado e validado por hash, mas ainda nao foi incorporado ao pipeline curado desta rodada;
+- pLitterStreet e StreetView-Waste ainda nao foram materializados e ficam como expansoes futuras de rua;
 - o frontend antigo ainda guarda historico local sem relacao com a persistencia final do produto.
 
 ## Referencias

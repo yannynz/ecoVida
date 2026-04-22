@@ -63,7 +63,7 @@ export default function UploadPage() {
         {image && <img className="captured-image" src={image} alt="Resultado da analise" />}
       </section>
 
-      <ResultSummary counts={result?.counts} />
+      <ResultSummary counts={result?.counts} hasAnalysis={Boolean(result)} />
     </main>
   );
 }

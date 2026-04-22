@@ -22,11 +22,13 @@ Conclusao:
 
 ## Pesquisa Oficial Refeita
 
-Fontes oficiais revalidadas em `2026-04-19`:
+Fontes oficiais revalidadas em `2026-04-22`:
 
 - HOWA v1 informa 6943 imagens de residuos domesticos em solo, com quatro classes: plastic, carton, glass e metal: https://www.iuii.ua.es/datasets/howa/index.html
 - TACO v0.2 descreve lixo em ambiente real, em ruas, praias e bosques, com anotacoes em formato COCO e licenca CC BY 4.0: https://zenodo.org/records/3354286
 - O repositorio oficial do TACO observa que muitas classes originais possuem poucas anotacoes e precisam ser mescladas conforme o problema: https://github.com/pedropro/TACO
+- pLitterStreet disponibiliza mais de 13 mil imagens de litter em borda de rua e foi registrado como fonte futura para ampliar contexto urbano: https://zenodo.org/records/8288500
+- StreetView-Waste publica cenas urbanas com lixo e contentores e foi registrado como referencia futura para operacao em rua: https://streetview-waste.di.ubi.pt/
 - ZeroWaste foi desenhado para residuos reciclaveis em cenarios muito congestionados de triagem industrial: https://ai.bu.edu/zerowaste/
 - TrashNet continua sendo apenas baseline auxiliar, por ter sido coletado em fundo branco controlado: https://github.com/garythung/trashnet
 
@@ -40,6 +42,7 @@ Taxonomia final do produto:
 - `plastico`
 - `vidro`
 - `metal`
+- `lixo_geral`
 
 Estrutura oficial do contrato:
 
@@ -51,7 +54,7 @@ Estrutura oficial do contrato:
 
 ### Base principal
 
-HOWA v1 entra como base principal de taxonomia porque ja oferece quatro classes materialmente alinhadas ao produto:
+HOWA v1 entra como base principal de taxonomia porque oferece as quatro classes materiais que sustentam o nucleo do produto:
 
 - plastic -> `plastico`
 - carton -> `papel`
@@ -60,12 +63,13 @@ HOWA v1 entra como base principal de taxonomia porque ja oferece quatro classes 
 
 ### Base secundaria
 
-TACO v0.2 entra como fonte secundaria para ampliar contexto real de lixo em ambiente aberto.
+TACO v0.2 entra como fonte secundaria para ampliar contexto real de lixo em ambiente aberto e sustentar `lixo_geral`.
 
 Regra de uso:
 
 - importar apenas classes inequivocamente mapeaveis para `papel`, `plastico`, `vidro` e `metal`;
-- descartar classes ambiguas ou nao reciclaveis no escopo atual do produto.
+- remapear classes de descarte urbano como `Garbage bag`, `Unlabeled litter`, `Food waste`, `Cigarette` e correlatas para `lixo_geral`;
+- reforcar em treino as cenas de `Garbage bag` e `Unlabeled litter` para cobrir melhor fotos de saco de lixo em rua.
 
 ### Base opcional futura
 
@@ -79,10 +83,11 @@ TrashNet pode ser usada apenas como baseline auxiliar ou comparativo, nunca como
 
 As seguintes mudancas passam a valer:
 
-- o `data.yaml` ativo foi trocado para quatro classes;
+- o `data.yaml` ativo foi trocado para cinco classes;
 - o dataset antigo saiu do caminho ativo do projeto;
 - a raiz nao deve mais manter `images/` e `labels/` como dataset oficial;
 - a base antiga deve permanecer apenas em `datasets/archived/invalid-local-v0/`.
+- um subconjunto derivado do TACO foi materializado em `datasets/processed/ecovida-street-v1/` com contrato `datasets/data.street.yaml` para fine-tune rapido de lixo em rua.
 
 ## Estado Atual
 
@@ -97,8 +102,10 @@ As seguintes mudancas passam a valer:
 ## Impacto no Plano
 
 - a decisao anterior de tratar `30 classes` como canonicas fica encerrada;
-- onboarding, historico e relatorios podem agora ser desenhados sobre a taxonomia final de quatro classes;
-- o proximo ganho tecnico passa a ser a incorporacao adicional de HOWA, agora ja baixado localmente, e, se fizer sentido para o caso de uso, ZeroWaste ao pipeline curado.
+- onboarding, historico e relatorios passam a operar sobre cinco classes, incluindo `lixo_geral` para descarte urbano;
+- HOWA e TACO ja foram materializados no pipeline curado local desta rodada;
+- o subconjunto `ecovida-street-v1` ficou com 977 imagens de treino, 153 de validacao e 115 de teste para iteracao especifica de descarte urbano;
+- pLitterStreet e StreetView-Waste ficam registrados como candidatas futuras se a operacao exigir ainda mais cobertura de rua.
 
 ## Referencias
 
@@ -110,5 +117,7 @@ As seguintes mudancas passam a valer:
 - HOWA dataset: https://www.iuii.ua.es/datasets/howa/index.html
 - TACO dataset: https://zenodo.org/records/3354286
 - TACO official repository: https://github.com/pedropro/TACO
+- pLitterStreet official record: https://zenodo.org/records/8288500
+- StreetView-Waste official page: https://streetview-waste.di.ubi.pt/
 - ZeroWaste official page: https://ai.bu.edu/zerowaste/
 - TrashNet official repository: https://github.com/garythung/trashnet

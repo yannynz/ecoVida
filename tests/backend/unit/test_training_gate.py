@@ -19,6 +19,7 @@ from app.workers.training import (
     dataset_is_prepared,
     load_dataset_metadata,
     model_artifact_exists,
+    parse_bool_env,
     should_run_training,
 )
 
@@ -103,6 +104,12 @@ class TrainingGateTests(unittest.TestCase):
 
             self.assertEqual(command[0], str(yolo_executable))
             self.assertEqual(command[1], "train")
+
+    def test_parse_bool_env_accepts_true_like_values(self) -> None:
+        self.assertTrue(parse_bool_env("true"))
+        self.assertTrue(parse_bool_env("1"))
+        self.assertFalse(parse_bool_env("false"))
+        self.assertFalse(parse_bool_env(None))
 
 
 if __name__ == "__main__":

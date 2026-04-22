@@ -61,6 +61,7 @@ SETTINGS = load_auth_settings()
 DATABASE_URL = SETTINGS.database_url
 auth_service = AuthService(settings=SETTINGS, database_url=DATABASE_URL)
 onboarding_service = OnboardingService(database_url=DATABASE_URL)
+MODEL_CONFIDENCE = float(os.environ.get("MODEL_CONFIDENCE", "0.12"))
 
 class LoginPayload(BaseModel):
     email: str
@@ -119,7 +120,7 @@ elif legacy_model_path.exists():
 else:
     model_path = str(fallback_model_path)
 
-detector = Detector(model_path=model_path, conf=0.20)  # pode ajustar p/ 0.15 se precisar
+detector = Detector(model_path=model_path, conf=MODEL_CONFIDENCE)
 file_storage_service = FileStorageService()
 model_service = ModelService(detector=detector, model_path=model_path)
 analysis_service = AnalysisService(

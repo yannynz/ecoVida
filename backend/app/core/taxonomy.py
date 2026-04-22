@@ -3,13 +3,14 @@ from __future__ import annotations
 import unicodedata
 
 
-CANONICAL_MATERIAL_LABELS = ("papel", "plastico", "vidro", "metal")
+CANONICAL_MATERIAL_LABELS = ("papel", "plastico", "vidro", "metal", "lixo_geral")
 
 DISPLAY_LABELS_PT_BR = {
     "papel": "Papel",
     "plastico": "Plastico",
     "vidro": "Vidro",
     "metal": "Metal",
+    "lixo_geral": "Lixo Geral",
 }
 
 LABEL_ALIASES = {
@@ -26,6 +27,15 @@ LABEL_ALIASES = {
     "tin can": "metal",
     "aluminum": "metal",
     "aluminium": "metal",
+    "lixo_geral": "lixo_geral",
+    "garbage bag": "lixo_geral",
+    "trash bag": "lixo_geral",
+    "unlabeled litter": "lixo_geral",
+    "food waste": "lixo_geral",
+    "battery": "lixo_geral",
+    "shoe": "lixo_geral",
+    "cigarette": "lixo_geral",
+    "styrofoam piece": "lixo_geral",
 }
 
 MATERIAL_COLORS = {
@@ -33,6 +43,7 @@ MATERIAL_COLORS = {
     "plastico": (0, 69, 255),
     "vidro": (50, 205, 50),
     "metal": (0, 215, 255),
+    "lixo_geral": (72, 72, 72),
 }
 
 

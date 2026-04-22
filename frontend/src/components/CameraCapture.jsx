@@ -94,7 +94,7 @@ export default function CameraCapture() {
         {photoUrl && <img className="captured-image" src={photoUrl} alt="Resultado da analise" />}
       </section>
 
-      <ResultSummary counts={result?.counts} />
+      <ResultSummary counts={result?.counts} hasAnalysis={Boolean(result)} />
     </div>
   );
 }

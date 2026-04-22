@@ -6,7 +6,8 @@
     "papel",
     "plastico",
     "vidro",
-    "metal"
+    "metal",
+    "lixo_geral"
   ],
   "archived_invalid_dataset": "datasets/archived/invalid-local-v0",
   "sources": [
@@ -16,13 +17,14 @@
       "url": "https://www.iuii.ua.es/datasets/howa/index.html",
       "license": "non-profit research or educational purposes",
       "local_archive": "datasets/raw/HOWA.zip",
-      "status": "downloaded_not_materialized"
+      "status": "materialized"
     },
     {
       "name": "TACO v0.2",
       "role": "secondary_context_augmentation",
       "url": "https://zenodo.org/records/3354286",
-      "license": "CC BY 4.0"
+      "license": "CC BY 4.0",
+      "status": "materialized"
     },
     {
       "name": "ZeroWaste",
@@ -43,18 +45,49 @@
       "status": "ready",
       "stats": {
         "papel": 256,
-        "plastico": 921,
+        "plastico": 899,
         "vidro": 53,
-        "metal": 312,
-        "images_total": 677
+        "metal": 315,
+        "lixo_geral": 629,
+        "images_total": 715,
+        "boosted_images": 261,
+        "boosted_copies": 530
       }
     },
     {
       "name": "HOWA v1",
-      "status": "downloaded",
+      "status": "ready",
       "stats": {
-        "archive_md5": "b6614b20b9e36003fdca6291934ff130"
+        "papel": 1626,
+        "plastico": 1776,
+        "vidro": 1768,
+        "metal": 1772,
+        "lixo_geral": 0,
+        "images_total": 6942
       }
     }
-  ]
+  ],
+  "training_strategy": {
+    "sources": [
+      "TACO v0.2",
+      "HOWA v1"
+    ],
+    "context_boosts": {
+      "Garbage bag": 16,
+      "Unlabeled litter": 3,
+      "Food waste": 2,
+      "Single-use carrier bag": 4,
+      "Other plastic wrapper": 2,
+      "Plastic Film": 2
+    },
+    "fallback_class": "lixo_geral"
+  },
+  "processed_counts": {
+    "images_train": 5837,
+    "images_val": 1541,
+    "images_test": 809,
+    "labels_train": 5837,
+    "labels_val": 1541,
+    "labels_test": 809
+  }
 }

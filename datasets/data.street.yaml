@@ -1,0 +1,11 @@
+path: datasets/processed/ecovida-street-v1
+train: images/train
+val: images/val
+test: images/test
+names:
+- papel
+- plastico
+- vidro
+- metal
+- lixo_geral
+nc: 5

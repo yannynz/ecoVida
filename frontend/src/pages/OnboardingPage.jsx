@@ -40,7 +40,7 @@ export default function OnboardingPage({ userName, onComplete, onLogout }) {
 
           <article className="onboarding-step">
             <strong>2. Confira o resultado por material</strong>
-            <p>A plataforma consolida a imagem anotada e as contagens de papel, plastico, vidro e metal.</p>
+            <p>A plataforma consolida a imagem anotada e as contagens de papel, plastico, vidro, metal e lixo_geral.</p>
           </article>
 
           <article className="onboarding-step">

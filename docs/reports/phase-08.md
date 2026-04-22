@@ -12,6 +12,7 @@ Treino inicial automatizado.
 
 - downloads oficiais de `TACO.zip`, `zerowaste-f-final.zip` e `zerowaste-w.zip` em `datasets/raw/`;
 - materializacao do dataset curado `ecovida-material-v1` via `scripts/prepare_material_dataset.py`;
+- ampliacao da taxonomia do produto com `lixo_geral` para cobrir lixo misto e descarte urbano;
 - worker de treino em `backend/app/workers/training.py` e entrypoint em `infra/scripts/train_model.py`;
 - treino inicial controlado em CPU gerando `storage/models/ecovida-material-v1/weights/best.pt`.
 
@@ -20,9 +21,11 @@ Treino inicial automatizado.
 - `backend/app/workers/training.py`
 - `infra/scripts/train_model.py`
 - `scripts/prepare_material_dataset.py`
+- `scripts/prepare_street_finetune_dataset.py`
 - `scripts/validate_phase08_training.py`
 - `scripts/run_phase08_acceptance.py`
 - `tests/backend/unit/test_prepare_material_dataset.py`
+- `tests/backend/unit/test_prepare_street_finetune_dataset.py`
 - `tests/backend/unit/test_training_gate.py`
 - `tests/backend/integration/test_phase08_training.py`
 - `tests/e2e/test_phase08_acceptance.py`
@@ -32,6 +35,7 @@ Treino inicial automatizado.
 
 - `data.yaml`
 - `datasets/active_dataset.json`
+- `datasets/data.street.yaml`
 - `backend/app/main.py`
 - `backend/app/utils.py`
 - `scripts/validate_dataset_contract.py`
@@ -70,11 +74,12 @@ Nao aplicavel diretamente, salvo impacto operacional.
 - `zerowaste-f-final.zip` validado com md5 `e26e31a58080bca6782dca0e56074c5d`;
 - `zerowaste-w.zip` validado com md5 `7c4d3f5c875a1f25e252b0d81f3b6c1b`;
 - `storage/models/ecovida-material-v1/weights/best.pt` gerado com sucesso.
+- `datasets/processed/ecovida-street-v1/` gerado com sucesso para iteracao de rua.
 
 ## Pendencias
 
-- HOWA v1 ainda depende de acesso manual via formulario oficial;
-- ZeroWaste foi baixado, mas nao incorporado ao pipeline curado desta rodada.
+- ZeroWaste foi baixado, mas nao incorporado ao pipeline curado desta rodada;
+- pLitterStreet e StreetView-Waste foram pesquisados e registrados como candidatas futuras, mas nao materializados nesta rodada.
 
 ## Riscos Remanescentes
 

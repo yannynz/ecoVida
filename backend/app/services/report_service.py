@@ -213,7 +213,14 @@ class ReportService:
                     max_width=1060,
                 )
         else:
-            y = self._draw_wrapped_text(draw, "- Nenhuma deteccao registrada.", 100, y, text_font, max_width=1060)
+            y = self._draw_wrapped_text(
+                draw,
+                "- Nao foi detectado nenhum lixo nesta imagem.",
+                100,
+                y,
+                text_font,
+                max_width=1060,
+            )
 
         annotated_image = self._load_preview_image(analysis.annotated_image_path or analysis.source_image_path)
         if annotated_image is not None:

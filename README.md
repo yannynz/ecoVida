@@ -27,14 +27,15 @@ Em termos tecnicos, o projeto combina:
 
 ## O Que O Sistema Reconhece
 
-O modelo atual trabalha com quatro classes canonicas de material:
+O modelo atual trabalha com cinco classes canonicas:
 
 - `papel`
 - `plastico`
 - `vidro`
 - `metal`
+- `lixo_geral`
 
-Isso significa que o sistema esta focado em **material reciclavel**, nao em catalogacao geral de qualquer objeto.
+Isso significa que o sistema esta focado em **materiais reciclaveis** e em uma classe residual de **lixo misto / lixo de rua** quando a cena mostra descarte real, mas nao sustenta um material especifico com honestidade.
 
 Exemplos praticos que fazem sentido para o uso atual:
 
@@ -42,6 +43,7 @@ Exemplos praticos que fazem sentido para o uso atual:
 - caixa de papelao, folha, papel amassado, cartonagem;
 - garrafa de vidro, frasco de vidro, pote de vidro;
 - lata de aluminio, lata de conserva, embalagem metalica.
+- saco de lixo, descarte urbano generico e pequenos residuos de rua podem cair em `lixo_geral`.
 
 Mapeamentos relevantes no runtime atual:
 
@@ -49,6 +51,7 @@ Mapeamentos relevantes no runtime atual:
 - `plastic` entra em `plastico`;
 - `glass` entra em `vidro`;
 - `aluminum`, `aluminium` e `tin can` entram em `metal`.
+- `garbage bag`, `unlabeled litter`, `food waste` e correlatas entram em `lixo_geral`.
 
 Arquivos de referencia:
 
@@ -56,6 +59,12 @@ Arquivos de referencia:
 - `datasets/README.md`
 - `backend/app/core/taxonomy.py`
 - `frontend/src/utils/labels.js`
+
+Observacao operacional:
+
+- o runtime principal continua baseado em `ecovida-material-v1`;
+- para corrigir o caso de lixo em rua e saco de lixo, o projeto passou a usar um fine-tune de rua derivado do TACO (`datasets/data.street.yaml`);
+- quando a passada principal nao encontra nada, a API faz uma segunda passada controlada para `lixo_geral`, em limiar baixo e com filtro de area, para evitar que cenas de descarte real caiam em silencio.
 
 ## Quando Este Projeto Faz Sentido
 
@@ -348,7 +357,7 @@ Em `/profile`, voce pode:
 
 ### Imagens Recomendadas
 
-Priorize fotos reais de residuos reciclaveis dos quatro materiais suportados.
+Priorize fotos reais de residuos visiveis, sejam materiais reciclaveis ou descarte urbano generico em contexto real.
 
 Boas opcoes para teste manual:
 
@@ -356,7 +365,18 @@ Boas opcoes para teste manual:
 - uma lata de aluminio bem visivel;
 - uma garrafa ou pote de vidro;
 - uma caixa de papelao ou folha de papel descartada;
+- um saco de lixo ou saco preto descartado, desde que apareca nitidamente;
+- uma cena curta de lixo em calcada, meio-fio, rua ou chao, com os residuos ocupando parte relevante da foto;
 - uma cena com mais de um item, desde que os residuos estejam nitidos.
+
+### Teste Rapido Com Uma Imagem Publica
+
+Se quiser um teste imediato sem tirar foto agora, voce pode usar esta imagem publica de garrafa plastica:
+
+- Wikimedia Commons: `File:Cilíndrica botella de agua con tapa negra.jpg`
+- pagina da imagem: `https://commons.wikimedia.org/wiki/File:Cil%C3%ADndrica_botella_de_agua_con_tapa_negra.jpg`
+
+Ela e um bom primeiro teste porque mostra uma garrafa plastica unica, centralizada, em boa iluminacao e com fundo simples. A propria pagina informa licenca `CC0 1.0 Universal Public Domain Dedication`.
 
 ### Como A Imagem Deve Estar
 
@@ -406,6 +426,8 @@ Importante:
 - uma caixa de papelao e contabilizada como `Papel`;
 - uma lata e contabilizada como `Metal`;
 - uma garrafa PET e contabilizada como `Plastico`.
+- um saco de lixo, descarte urbano generico ou cena mista de rua pode ser contabilizado como `Lixo Geral`.
+- se a analise terminar sem caixas, a interface deve orientar com `Nao foi detectado nenhum lixo nesta imagem.`
 
 ## Persistencia E Artefatos
 
@@ -470,7 +492,7 @@ Problemas mais provaveis:
 - `api` nao ficou `healthy`: revise `docker compose logs api` e confirme que o modelo treinado existe;
 - `web` nao ficou `healthy`: revise `docker compose logs web`;
 - erro de camera: confirme permissao do navegador e disponibilidade do dispositivo;
-- resultado fraco ou vazio: revise o tipo de imagem usada, enquadramento, nitidez e aderencia as quatro classes suportadas.
+- resultado fraco ou vazio: revise o tipo de imagem usada, enquadramento, nitidez e aderencia as cinco classes suportadas.
 
 Diagnostico operacional minimo:
 

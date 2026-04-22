@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   formatCountsSummary,
   getDisplayLabel,
+  getResultSummaryState,
   getSortedCountEntries,
   normalizeLabelKey,
 } from '../../../frontend/src/utils/labels.js';
@@ -27,5 +28,19 @@ test('getSortedCountEntries sorts by display label', () => {
 
 test('formatCountsSummary formats dynamic count summaries', () => {
   assert.equal(formatCountsSummary({ plastic: 3, metal: 1 }), 'Metal 1, Plastico 3');
-  assert.equal(formatCountsSummary({}), 'Nenhuma deteccao registrada.');
+  assert.equal(formatCountsSummary({}), 'Nao foi detectado nenhum lixo nesta imagem.');
+});
+
+test('getResultSummaryState separates idle from empty-result state', () => {
+  assert.deepEqual(getResultSummaryState(undefined, false), {
+    status: 'idle',
+    message: 'Envie uma imagem ou tire uma foto para ver o resultado da analise.',
+    entries: [],
+  });
+
+  assert.deepEqual(getResultSummaryState({}, true), {
+    status: 'empty',
+    message: 'Nao foi detectado nenhum lixo nesta imagem.',
+    entries: [],
+  });
 });

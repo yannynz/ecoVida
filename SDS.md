@@ -75,10 +75,12 @@ Essa persistencia hoje sustenta cadastro, login, refresh token, `auth/me`, onboa
 
 ### 2.5 Dados e Modelo
 
-- `data.yaml` agora declara 4 classes canonicas do produto: `papel`, `plastico`, `vidro` e `metal`.
+- `data.yaml` agora declara 5 classes canonicas do produto: `papel`, `plastico`, `vidro`, `metal` e `lixo_geral`.
 - `datasets/active_dataset.json` registra a origem oficial do contrato `ecovida-material-v1`.
+- `datasets/data.street.yaml` registra o fine-tune de rua derivado do TACO para iteracoes rapidas em descarte urbano.
 - `backend/models/best.pt` e o peso customizado preferencial.
 - `backend/app/yolov8n.pt` e o fallback.
+- `backend/app/services/model_service.py` agora executa uma segunda passada controlada para `lixo_geral` quando a inferencia principal retorna vazia.
 
 O problema semantico original do dataset foi resolvido no contrato, a base final ja foi preparada localmente e o primeiro treino controlado ja foi executado.
 
@@ -106,12 +108,13 @@ Ja ha banco e migracoes no nivel de schema, e agora tambem existe armazenamento 
 
 O desalinhamento original entre modelo e UX foi encerrado no nivel de contrato.
 
-A taxonomia final do produto agora e de quatro classes fixas:
+A taxonomia final do produto agora e de cinco classes fixas:
 
 - `papel`
 - `plastico`
 - `vidro`
 - `metal`
+- `lixo_geral`
 
 ### 3.5 Empacotamento agora operacional, mas ainda pesado
 
@@ -476,7 +479,7 @@ Composicao definida:
 Conclusao tecnica:
 
 - a taxonomia final do produto ja foi validada no nivel de contrato;
-- onboarding, relatorios e historico podem assumir quatro classes canonicas;
+- onboarding, relatorios e historico podem assumir cinco classes canonicas, incluindo `lixo_geral` para descarte urbano;
 - a materializacao local de `ecovida-material-v1` ja foi executada;
 - o treino inicial controlado ja gerou `storage/models/ecovida-material-v1/weights/best.pt`.
 
@@ -772,7 +775,7 @@ Treino automatico no primeiro boot aumenta significativamente o tempo de subida.
 
 ### 13.2 Dominio de classes
 
-A taxonomia ja foi redefinida em `papel`, `plastico`, `vidro` e `metal`.
+A taxonomia ja foi redefinida em `papel`, `plastico`, `vidro`, `metal` e `lixo_geral`.
 
 ### 13.3 Complexidade de sessao
 

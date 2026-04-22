@@ -26,7 +26,7 @@ Resumo consolidado:
 
 | Fase | Status | Situacao resumida |
 | --- | --- | --- |
-| 0 | concluida | taxonomia final congelada em `papel`, `plastico`, `vidro`, `metal`; dataset invalido arquivado |
+| 0 | concluida | taxonomia final congelada em `papel`, `plastico`, `vidro`, `metal` e `lixo_geral`; dataset invalido arquivado |
 | 1 | concluida | estrutura do monorepo, `infra/`, `storage/`, `tests/` e navegacao documental prontas |
 | 2 | concluida | migracao inicial, contratos de tabela e sessao SQLite/PostgreSQL-like implementados |
 | 3 | concluida | JWT, refresh token, logout revogavel e `GET /auth/me` implementados |
@@ -57,7 +57,7 @@ Conclusao operacional fechada:
 
 - TACO ja foi incorporado ao pipeline curado;
 - ZeroWaste ja foi baixado e validado por hash, mas ainda nao foi mapeado/materializado no dataset ativo desta rodada;
-- HOWA ja esta disponivel localmente em `datasets/raw/HOWA.zip`, mas ainda nao foi materializado no dataset ativo desta rodada.
+- HOWA ja esta disponivel localmente em `datasets/raw/HOWA.zip` e foi materializado no dataset ativo desta rodada.
 
 ## 1. Objetivo do Plano
 

@@ -67,7 +67,8 @@ Entregar uma plataforma completa e inteligivel para deteccao de residuos em imag
 Atualizacao de dominio:
 
 - a decisao original de usar as 30 classes como taxonomia canonica foi encerrada;
-- a taxonomia final do produto foi congelada em `papel`, `plastico`, `vidro` e `metal`;
+- a taxonomia final do produto foi congelada em `papel`, `plastico`, `vidro`, `metal` e `lixo_geral`;
+- saco de lixo e descarte urbano misto passam a ser absorvidos pelo produto como `lixo_geral`, e nao mais como silencio operacional;
 - a base antiga foi arquivada e a correcao formal do problema esta em `docs/DATASET_REMEDIATION.md` e `datasets/README.md`.
 
 ### 4.2 Estado Alvo
@@ -475,6 +476,7 @@ A taxonomia de classes do modelo e a taxonomia exibida ao usuario agora passam a
 - `plastico`
 - `vidro`
 - `metal`
+- `lixo_geral`
 
 Decisao atual:
 

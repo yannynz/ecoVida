@@ -3,7 +3,8 @@ names:
 - plastico
 - vidro
 - metal
-nc: 4
+- lixo_geral
+nc: 5
 path: datasets/processed/ecovida-material-v1
 train: images/train
 val: images/val

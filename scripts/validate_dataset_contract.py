@@ -12,7 +12,7 @@ DATASET_METADATA_FILE = ROOT / "datasets" / "active_dataset.json"
 HOWA_MAPPING_FILE = ROOT / "datasets" / "mappings" / "howa_to_ecovida_material_v1.json"
 EXPECTED_DATASET_ROOT = ROOT / "datasets" / "processed" / "ecovida-material-v1"
 ARCHIVED_INVALID_DATASET = ROOT / "datasets" / "archived" / "invalid-local-v0"
-EXPECTED_NAMES = ["papel", "plastico", "vidro", "metal"]
+EXPECTED_NAMES = ["papel", "plastico", "vidro", "metal", "lixo_geral"]
 EXPECTED_SOURCE_URLS = {
     "https://www.iuii.ua.es/datasets/howa/index.html",
     "https://zenodo.org/records/3354286",

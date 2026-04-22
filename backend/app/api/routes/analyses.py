@@ -43,9 +43,15 @@ def serialize_analysis_detail(details: AnalysisDetails) -> dict[str, object]:
     }
 
 
+def build_analysis_message(counts: dict[str, int]) -> str:
+    if counts:
+        return "Analise criada com sucesso."
+    return "Nao foi detectado nenhum lixo nesta imagem."
+
+
 def serialize_analysis_created(details: AnalysisDetails) -> dict[str, object]:
     return {
-        "mensagem": "Analise criada com sucesso.",
+        "mensagem": build_analysis_message(details.counts),
         "analise": serialize_analysis_detail(details),
     }
 
@@ -58,5 +64,6 @@ def serialize_analysis_list(items: list[AnalysisSummary]) -> dict[str, object]:
 
 def serialize_analysis_response(details: AnalysisDetails) -> dict[str, object]:
     return {
+        "mensagem": build_analysis_message(details.counts),
         "analise": serialize_analysis_detail(details),
     }

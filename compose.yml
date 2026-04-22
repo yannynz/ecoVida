@@ -21,6 +21,11 @@ services:
     environment:
       PYTHONUNBUFFERED: "1"
       YOLO_CONFIG_DIR: /app/storage/ultralytics
+      FORCE_RETRAIN: ${FORCE_RETRAIN:-false}
+      TRAIN_BASE_MODEL: ${TRAIN_BASE_MODEL:-}
+      TRAIN_DATA_YAML: ${TRAIN_DATA_YAML:-}
+      TRAIN_DATASET_ROOT: ${TRAIN_DATASET_ROOT:-}
+      TRAIN_RUN_NAME: ${TRAIN_RUN_NAME:-}
     working_dir: /app
     volumes:
       - ./storage:/app/storage
@@ -42,6 +47,7 @@ services:
       REFRESH_TOKEN_TTL_DAYS: ${REFRESH_TOKEN_TTL_DAYS:-7}
       PYTHONUNBUFFERED: "1"
       YOLO_CONFIG_DIR: /app/storage/ultralytics
+      MODEL_CONFIDENCE: ${MODEL_CONFIDENCE:-0.12}
     ports:
       - "${API_HOST_PORT:-8000}:8000"
     volumes:
@@ -78,4 +84,3 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
-

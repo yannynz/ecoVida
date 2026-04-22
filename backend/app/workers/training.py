@@ -18,6 +18,7 @@ MODEL_OUTPUT_DIR = ROOT / "storage" / "models" / "ecovida-material-v1"
 BEST_MODEL_PATH = MODEL_OUTPUT_DIR / "weights" / "best.pt"
 TRAINING_RUNS_DIR = ROOT / "storage" / "training-runs"
 BASE_MODEL_PATH = ROOT / "backend" / "app" / "yolov8n.pt"
+DEFAULT_RUN_NAME = "ecovida-material-v1"
 
 
 class TrainingError(RuntimeError):
@@ -32,6 +33,7 @@ class TrainingSettings:
     model_output_dir: Path = MODEL_OUTPUT_DIR
     best_model_path: Path = BEST_MODEL_PATH
     runs_dir: Path = TRAINING_RUNS_DIR
+    run_name: str = DEFAULT_RUN_NAME
     base_model: str = str(BASE_MODEL_PATH)
     epochs: int = 10
     imgsz: int = 640
@@ -39,6 +41,10 @@ class TrainingSettings:
     workers: int = 2
     device: str = "cpu"
     python_executable: str = sys.executable
+
+
+def parse_bool_env(value: str | None) -> bool:
+    return str(value or "").strip().lower() in {"1", "true", "yes", "y", "on"}
 
 
 def load_dataset_metadata(path: Path = DATASET_METADATA_PATH) -> dict[str, object]:
@@ -112,7 +118,7 @@ def build_yolo_train_command(settings: TrainingSettings) -> list[str]:
         f"workers={settings.workers}",
         f"device={settings.device}",
         f"project={settings.runs_dir}",
-        "name=ecovida-material-v1",
+        f"name={settings.run_name}",
         "exist_ok=True",
     ]
 
@@ -147,7 +153,7 @@ def run_training(settings: TrainingSettings, *, force_retrain: bool = False) -> 
     if result.returncode != 0:
         raise TrainingError(result.stdout + result.stderr)
 
-    trained_best = settings.runs_dir / "ecovida-material-v1" / "weights" / "best.pt"
+    trained_best = settings.runs_dir / settings.run_name / "weights" / "best.pt"
     if not trained_best.is_file():
         raise TrainingError(f"Modelo treinado nao encontrado em {trained_best}.")
 
