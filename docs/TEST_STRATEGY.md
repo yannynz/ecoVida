@@ -101,3 +101,42 @@ Toda fase deve registrar:
 - escopo coberto;
 - falhas encontradas;
 - decisao final.
+
+## Gate Consolidado
+
+O comando padrao de entrega para validacao consolidada local e:
+
+```bash
+python3 scripts/run_quality_gate.py
+```
+
+Quando a rodada exigir smoke operacional da stack completa, o gate pode ser planejado com:
+
+```bash
+python3 scripts/run_quality_gate.py --plan
+python3 scripts/run_quality_gate.py --with-compose-smoke
+```
+
+## Validacao Documental Final
+
+Para rodadas que alterem README, PRD, SDS, plano de execucao ou navegacao documental, executar tambem:
+
+```bash
+python3 scripts/validate_phase11_docs.py
+python3 scripts/run_phase11_acceptance.py
+```
+
+## Homologacao Final
+
+Para a rodada final de demonstracao ponta a ponta sobre a stack Compose real, executar:
+
+```bash
+docker compose up -d --build
+python3 scripts/run_phase12_live_homologation.py create --state-file /tmp/ecovida-phase12-state.json
+docker compose down
+docker compose up -d
+python3 scripts/run_phase12_live_homologation.py verify --state-file /tmp/ecovida-phase12-state.json
+docker compose down
+python3 scripts/validate_phase12_homologation.py
+python3 scripts/run_phase12_acceptance.py
+```

@@ -12,6 +12,21 @@
 - `IMPLEMENTATION_PLAN.md`: plano faseado de execucao
 - `README.md`: resumo curto e comando do validador
 
+## Operacao e Validacao
+
+- `compose.yml`: stack raiz oficial
+- `infra/compose/compose.yml`: espelho estrutural da stack
+- `.env.example`: variaveis de ambiente de referencia
+- `scripts/validate_docs.py`: integridade documental minima
+- `scripts/validate_phase11_docs.py`: validacao estrutural da documentacao final
+- `scripts/validate_phase12_homologation.py`: validacao estrutural da homologacao final
+- `scripts/run_quality_gate.py`: gate consolidado de entrega
+- `scripts/run_phase11_acceptance.py`: aceite documental da fase 11
+- `scripts/run_phase12_acceptance.py`: aceite estrutural da homologacao final
+- `scripts/run_phase12_live_homologation.py`: fluxo ao vivo de homologacao sobre a stack real
+- `docs/reports/phase-11.md`: relatorio de fechamento da documentacao final
+- `docs/reports/phase-12.md`: relatorio de homologacao final
+
 ## Baseline Atual do Projeto
 
 ### Camada Web Legada
@@ -44,11 +59,16 @@
 - `backend/models/best.pt`
 - `backend/app/yolov8n.pt`
 
-### Frontend Secundario
+### Frontend Oficial Atual
 
-- `frontend/src/*`: React minimo
-- `frontend/src/services/session.js`: sessao local alinhada com auth JWT
-- `frontend/frontend-simple/*`: prototipo HTML/JS mais completo
+- `frontend/src/*`: SPA oficial React/Vite
+- `frontend/src/app/router.jsx`: roteamento e guards
+- `frontend/src/app/providers.jsx`: bootstrap autenticado
+- `frontend/src/services/http.js`: cliente HTTP com refresh automatico
+- `frontend/src/services/auth.js`, `frontend/src/services/analyses.js`, `frontend/src/services/reports.js`: clients por dominio
+- `frontend/Dockerfile`: empacotamento proprio do frontend
+- `frontend/nginx.conf`: fallback SPA e proxy `/api`
+- `frontend/frontend-simple/*`: prototipo HTML/JS mantido apenas como referencia
 
 ### Dados
 
@@ -60,7 +80,8 @@
 
 ### Infra e Estrutura Minima Criadas
 
-- `infra/compose/`
+- `compose.yml`
+- `infra/compose/compose.yml`
 - `infra/db/`
 - `infra/scripts/`
 - `storage/uploads/`
@@ -87,8 +108,7 @@
 
 - `legacy/flask-web/index.html`, `legacy/flask-web/home.html`, `legacy/flask-web/telaCadastro.html`, `legacy/flask-web/upload.html` como runtime final;
 - `legacy/flask-web/app.py`, `legacy/flask-web/database.py` e `legacy/flask-web/usuarios.db` como backend final;
-- frontend React atual como base incompleta;
-- historico em `localStorage`.
+- frontend simples e camada legada como runtime final;
 - dataset local invalido como base final de treino.
 
 ## Nova Home e Nova Index
@@ -97,8 +117,9 @@
 
 Responsabilidades alvo:
 
-- apresentar o produto;
-- oferecer login e registro;
+- despachar o visitante para `/login`;
+- redirecionar o usuario autenticado para onboarding ou dashboard;
+- manter login e registro em rotas publicas explicitas;
 - encaminhar para onboarding ou dashboard;
 - concentrar a entrada publica do sistema.
 
@@ -151,7 +172,12 @@ Responsabilidades alvo:
 - `backend/app/db/session.py:11-155`
 - `backend/migrations/versions/0001_initial_schema.sql:1-62`
 - `frontend/src/App.jsx:4-10`
-- `frontend/src/services/api.js:1-84`
+- `frontend/src/app/router.jsx:1-159`
+- `frontend/src/services/http.js:1-81`
+- `frontend/src/services/auth.js:1-81`
+- `frontend/src/services/analyses.js:1-58`
 - `frontend/src/services/session.js:1-81`
+- `compose.yml:1-74`
+- `frontend/nginx.conf:1-16`
 - `frontend/frontend-simple/index.html:22-74`
 - `frontend/frontend-simple/history.html:28-86`

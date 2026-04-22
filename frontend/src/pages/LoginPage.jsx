@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { loginUser, saveSession } from '../services/api';
+import { loginUser, saveSession } from '../services/auth.js';
 
 export default function LoginPage({ onLogin, onGoToRegister, errorMessage = '' }) {
   const [form, setForm] = useState({ email: '', senha: '' });

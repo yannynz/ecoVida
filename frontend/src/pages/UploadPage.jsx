@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ResultSummary from '../components/ResultSummary';
-import { createAnalysis } from '../services/api';
+import { createAnalysis } from '../services/analyses.js';
 
 export default function UploadPage() {
   const navigate = useNavigate();

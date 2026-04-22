@@ -1,0 +1,81 @@
+name: ecovida
+
+services:
+  trainer:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command:
+      - python
+      - /app/infra/scripts/train_model.py
+      - --epochs
+      - ${TRAIN_EPOCHS:-10}
+      - --imgsz
+      - ${TRAIN_IMGSZ:-640}
+      - --batch
+      - ${TRAIN_BATCH:-8}
+      - --workers
+      - ${TRAIN_WORKERS:-2}
+      - --device
+      - ${TRAIN_DEVICE:-cpu}
+    environment:
+      PYTHONUNBUFFERED: "1"
+      YOLO_CONFIG_DIR: /app/storage/ultralytics
+    working_dir: /app
+    volumes:
+      - ./storage:/app/storage
+      - ./datasets:/app/datasets
+      - ./data.yaml:/app/data.yaml:ro
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      trainer:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/storage/ecovida.db}
+      SECRET_KEY: ${SECRET_KEY:-ecovida-dev-secret-key-phase09-please-override}
+      ACCESS_TOKEN_TTL_MINUTES: ${ACCESS_TOKEN_TTL_MINUTES:-30}
+      REFRESH_TOKEN_TTL_DAYS: ${REFRESH_TOKEN_TTL_DAYS:-7}
+      PYTHONUNBUFFERED: "1"
+      YOLO_CONFIG_DIR: /app/storage/ultralytics
+    ports:
+      - "${API_HOST_PORT:-8000}:8000"
+    volumes:
+      - ./storage:/app/storage
+      - ./datasets:/app/datasets
+      - ./data.yaml:/app/data.yaml:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health').status == 200 else 1)
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_HOST_PORT:-8080}:80"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -q -O - http://127.0.0.1/ >/dev/null 2>&1 || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+

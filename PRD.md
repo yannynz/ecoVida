@@ -7,7 +7,7 @@ O ECO Vida deve evoluir de uma demonstracao local de inferencia para uma platafo
 O produto atual ainda nao atende esse objetivo. Hoje existem:
 
 - uma API FastAPI com inferencia, cadastro/login simples e bootstrap de migracoes SQLite (`backend/app/main.py:19-157`, `backend/app/db/session.py:11-155`);
-- um frontend React/Vite com login, cadastro, dashboard, onboarding, camera, upload e historico autenticado minimo (`frontend/src/App.jsx`, `frontend/src/pages/LoginPage.jsx`, `frontend/src/pages/UploadPage.jsx`, `frontend/src/pages/HistoryPage.jsx`);
+- um frontend React/Vite com roteamento formal, login, cadastro, dashboard, onboarding, camera, upload, historico e detalhe de analise (`frontend/src/App.jsx`, `frontend/src/app/router.jsx`, `frontend/src/pages/LoginPage.jsx`, `frontend/src/pages/UploadPage.jsx`, `frontend/src/pages/HistoryPage.jsx`, `frontend/src/pages/AnalysisDetailsPage.jsx`);
 - um frontend HTML/JS paralelo com camera, upload, historico local e exportacao PDF (`frontend/frontend-simple/camera.html:24-124`, `frontend/frontend-simple/upload.html:23-91`, `frontend/frontend-simple/history.html:20-86`);
 - um contrato de dataset curado em `data.yaml` e `datasets/active_dataset.json`, alem de pesos tecnicos atuais (`backend/models/best.pt`, `backend/app/yolov8n.pt`).
 
@@ -19,16 +19,16 @@ Usuarios e gestores precisam identificar residuos com rapidez, registrar histori
 
 O problema hoje esta apenas parcialmente resolvido:
 
-- existe cadastro/login funcional com JWT e refresh token, mas a sessao do produto ainda nao esta completa;
-- existe auth JWT e refresh token, com area autenticada minima, historico persistido e download autenticado de relatorio ja funcionais;
+- existe cadastro/login funcional com JWT e refresh token;
+- existe auth JWT e refresh token, com area autenticada funcional, historico persistido e download autenticado de relatorio ja funcionais;
 - existe persistencia central para usuarios, onboarding, analises e relatorios;
-- ainda nao existe area autenticada completa do usuario;
+- ja existe area autenticada funcional do usuario;
 - ja existe onboarding persistido de primeiro acesso;
 - ja existe area autenticada minima com dashboard e perfil;
-- ainda nao existe orquestracao completa via Compose;
-- ainda nao existe treino automatizado no primeiro boot;
+- ja existe orquestracao completa local via Compose com `trainer`, `api` e `web`;
+- ja existe treino automatizado no primeiro boot quando o artefato treinado nao esta presente;
 - o contrato do dataset ja foi corrigido, materializado localmente e submetido a treino inicial controlado;
-- existe criterio formal de testes e validacao, mas ele ainda precisa ser aplicado nas fases restantes do produto.
+- existe criterio formal de testes e validacao, aplicado ate a Fase 12, incluindo homologacao final ponta a ponta sobre a stack Compose real.
 
 ## 3. Objetivo do Produto
 
@@ -56,12 +56,13 @@ Entregar uma plataforma completa e inteligivel para deteccao de residuos em imag
 - Existe uma baseline de autenticacao simples em Flask/SQLite em `legacy/flask-web/` com login, cadastro e redirecionamento para `home.html`, mas sem JWT, sem area autenticada real e sem segregacao de dados por usuario (`legacy/flask-web/app.py:5-49`, `legacy/flask-web/database.py:4-18`, `legacy/flask-web/index.html:35-72`, `legacy/flask-web/telaCadastro.html:46-91`, `legacy/flask-web/home.html:20-56`).
 - O backend FastAPI atual ja faz bootstrap de schema SQLite, expõe `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/me`, `/users/me/*`, `/analyses`, `/analyses/{id}/report`, além de `/health` e `/detect` (`backend/app/main.py`, `backend/app/db/session.py:11-155`, `backend/migrations/versions/0001_initial_schema.sql:1-62`).
 - O backend atual ja grava senha com hash PBKDF2, emite access token JWT e persiste refresh token revogavel (`backend/app/core/security.py:13-128`, `backend/app/services/auth_service.py:75-283`).
-- O frontend React ja tem pipeline real de build em Vite e integra login/cadastro/upload/camera com o backend, com sessao local minima alinhada aos tokens (`frontend/package.json:13-19`, `frontend/src/services/api.js:1-84`, `frontend/src/services/session.js:1-81`).
+- O frontend React ja tem pipeline real de build em Vite, roteamento formal, provider de auth, renovacao automatica de token e Dockerfile proprio, integrando login/cadastro/upload/camera/historico/detalhe com o backend (`frontend/package.json:13-19`, `frontend/src/app/router.jsx`, `frontend/src/app/providers.jsx`, `frontend/src/services/http.js`, `frontend/src/services/auth.js`, `frontend/src/services/analyses.js`, `frontend/src/services/reports.js`).
 - Frontend simples com historico apenas em `localStorage` (`frontend/frontend-simple/js/api.js:23-45`).
-- O frontend React atual ja consome historico persistido do backend, embora ainda mantenha um modulo legado local de historico no repositorio.
+- O frontend React atual ja consome historico persistido do backend e expõe rota dedicada para detalhe da analise.
 - Exportacao de PDF apenas no navegador e sem vinculo a usuario (`frontend/frontend-simple/history.html:63-85`).
-- CORS continua aberto e ainda nao ha protecao de sessao baseada em token (`backend/app/main.py:35-48`).
+- A sessao atual ja e protegida por bearer token JWT e refresh token revogavel, embora CORS ainda permaneça permissivo no runtime local (`backend/app/main.py:35-48`, `backend/app/core/security.py:61-128`, `backend/app/services/auth_service.py:137-203`).
 - O dataset local antigo foi retirado do caminho ativo do produto por desalinhamento semantico, e o contrato correto passou a ser `ecovida-material-v1` (`data.yaml`, `datasets/active_dataset.json`, `docs/DATASET_REMEDIATION.md`).
+- A stack Compose atual ja sobe localmente com `docker compose up --build`, healthchecks e gating por `trainer` (`compose.yml`, `frontend/nginx.conf`, `backend/Dockerfile`, `frontend/Dockerfile`).
 
 Atualizacao de dominio:
 
@@ -71,9 +72,9 @@ Atualizacao de dominio:
 
 ### 4.2 Estado Alvo
 
-- Nova `index` publica centralizando apresentacao, login e registro.
+- Entrada publica em `/`, com despacho para `/login` ou dashboard, e rotas explicitas de login e registro.
 - Nova `home` autenticada equivalente ao dashboard do usuario.
-- Backend FastAPI modular com JWT, refresh token, banco PostgreSQL e persistencia de analises.
+- Backend FastAPI modular com JWT, refresh token, persistencia de analises e runtime atual consolidado em SQLite persistido via Compose.
 - Frontend SPA independente com rotas publicas e autenticadas.
 - Onboarding simples no primeiro login.
 - Historico autenticado com visualizacao, filtros e download de relatorios.
@@ -81,6 +82,11 @@ Atualizacao de dominio:
 - Stack completa em Compose com healthchecks, dependencias e volumes.
 - Testes automatizados e checklist de validacao obrigatorios por feature.
 - Nenhuma entrega pode ser considerada valida sem evidencia de testes unitarios, de integracao e E2E aplicaveis ao escopo implementado.
+
+Observacao de status:
+
+- esse estado alvo ja esta implementado localmente ate a Fase 11;
+- a lacuna remanescente do produto e a homologacao final ponta a ponta em ambiente limpo.
 
 ## 5. Personas
 
@@ -195,10 +201,12 @@ Precisa de um escopo claro de interface, contratos de API, obrigacoes de testes 
 
 A nova `index` deve substituir a combinacao atual de `legacy/flask-web/index.html` e `legacy/flask-web/telaCadastro.html`, consolidando:
 
-- contexto do produto;
+- despacho da entrada publica em `/`;
 - login;
 - registro;
 - redirecionamento inteligente para onboarding ou dashboard.
+
+No frontend atual isso ja acontece via `EntryRoute`, `PublicOnlyRoute` e rotas `/login` e `/register` em `frontend/src/app/router.jsx`.
 
 Referencias de baseline:
 
@@ -281,7 +289,7 @@ O sistema deve mostrar tutorial curto e simples apenas no primeiro acesso autent
 
 O sistema deve permitir envio de imagem por upload e camera.
 
-Base atual de inferencia: `backend/app/main.py:43-72`, `frontend/src/CameraCapture.jsx:22-44`, `frontend/frontend-simple/upload.html:73-83`.
+Base atual de inferencia: `backend/app/main.py:43-72`, `frontend/src/components/CameraCapture.jsx:46-74`, `frontend/frontend-simple/upload.html:73-83`.
 
 ### RF-06 - Persistencia de Analise
 
@@ -427,22 +435,23 @@ docker compose up --build
 
 ### 11.2 Servicos Minimos Esperados
 
-- `db`
 - `trainer`
 - `api`
 - `web`
 
 Opcionalmente:
 
+- `db` dedicado, quando a trilha de persistencia for externalizada para PostgreSQL
 - `migrate`
 - `nginx`
 - `worker`
 
 ### 11.3 Regras de Inicializacao
 
-- `db` deve ficar saudavel antes de servicos dependentes.
 - `trainer` deve concluir com sucesso antes da API de inferencia definitiva.
-- `api` deve depender de `db` saudavel e de `trainer` concluido com sucesso.
+- `api` deve depender de `trainer` concluido com sucesso.
+- enquanto o runtime oficial permanecer SQLite, a persistencia deve ficar em volume/bind compartilhado.
+- se a trilha migrar para PostgreSQL dedicado, `db` volta a ser dependencia saudavel obrigatoria antes da API.
 
 Referencia externa: https://docs.docker.com/compose/how-tos/startup-order/
 
@@ -477,8 +486,7 @@ Decisao atual:
 
 - Treino automatico no primeiro boot pode demorar bastante.
 - Os arquivos oficiais do dataset ainda precisam ser materializados localmente antes do treino final.
-- O frontend React atual ainda usa historico local e roteamento por estado local.
-- O frontend React atual ainda nao esta pronto para ser o frontend oficial completo.
+- O frontend oficial ainda depende de Compose para homologacao completa com a stack.
 - O Dockerfile atual do backend nao representa a stack futura completa (`backend/Dockerfile:1-17`).
 - Historico atual em `localStorage` nao serve como base final de persistencia (`frontend/frontend-simple/js/api.js:23-45`).
 
@@ -516,11 +524,13 @@ O incremento principal sera considerado pronto quando:
 - `backend/app/utils.py:4-72`
 - `backend/Dockerfile:1-17`
 - `frontend/package.json:1-13`
-- `frontend/src/App.jsx:9-45`
-- `frontend/src/services/api.js:1-48`
-- `frontend/src/services/session.js:1-81`
-- `frontend/src/services/history.js:1-34`
-- `frontend/src/CameraCapture.jsx:3-61`
+- `frontend/src/App.jsx:1-10`
+- `frontend/src/app/router.jsx:1-159`
+- `frontend/src/services/http.js:1-81`
+- `frontend/src/services/auth.js:1-81`
+- `frontend/src/services/analyses.js:1-58`
+- `frontend/src/services/reports.js:1-43`
+- `frontend/src/components/CameraCapture.jsx:1-100`
 - `frontend/frontend-simple/camera.html:24-124`
 - `frontend/frontend-simple/upload.html:23-91`
 - `frontend/frontend-simple/history.html:20-86`

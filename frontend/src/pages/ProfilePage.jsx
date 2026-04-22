@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../app/providers';
-import { updateMyProfile } from '../services/api';
+import { updateMyProfile } from '../services/auth.js';
 
 export default function ProfilePage() {
   const { currentUser: user, updateCurrentUser } = useAuth();

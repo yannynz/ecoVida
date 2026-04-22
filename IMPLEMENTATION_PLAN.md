@@ -2,7 +2,7 @@
 
 ## 0. Status Executivo do Plano
 
-### 0.1 Estado Real em `2026-04-20`
+### 0.1 Estado Real em `2026-04-21`
 
 O plano abaixo ja nao representa apenas intencao. Parte relevante dele foi executada, validada e registrada em codigo, testes e relatorios.
 
@@ -13,14 +13,14 @@ Resumo consolidado:
 - Fase 2: concluida e aceita localmente
 - Fase 3: concluida e aceita localmente
 - Fase 4: concluida e aceita localmente
-- Fase 5: parcial, ainda nao concluida
+- Fase 5: concluida e aceita localmente
 - Fase 6: concluida e aceita localmente
 - Fase 7: concluida e aceita localmente
 - Fase 8: concluida e aceita localmente
-- Fase 9: nao iniciada funcionalmente
-- Fase 10: parcial, com cobertura forte nas fases executadas
-- Fase 11: parcial, mantida em atualizacao continua
-- Fase 12: nao iniciada
+- Fase 9: concluida e aceita localmente
+- Fase 10: concluida e aceita localmente
+- Fase 11: concluida e aceita localmente
+- Fase 12: concluida e aceita localmente
 
 ### 0.2 Matriz de Status por Fase
 
@@ -31,14 +31,14 @@ Resumo consolidado:
 | 2 | concluida | migracao inicial, contratos de tabela e sessao SQLite/PostgreSQL-like implementados |
 | 3 | concluida | JWT, refresh token, logout revogavel e `GET /auth/me` implementados |
 | 4 | concluida | onboarding persistido, dashboard minimo e perfil do usuario implementados |
-| 5 | parcial | frontend atual ja tem login/cadastro/dashboard/onboarding/perfil, mas ainda sem roteamento formal nem client split alvo |
+| 5 | concluida | SPA oficial com roteamento formal, refresh automatico, detalhe de analise, client split minimo e Dockerfile proprio |
 | 6 | concluida | analises persistidas, storage de artefatos, historico autenticado e detalhe de analise implementados |
 | 7 | concluida | relatorios PDF autenticados por analise, com persistencia e download minimo no frontend atual |
 | 8 | concluida | downloads oficiais trazidos, dataset materializado e treino inicial controlado executado |
-| 9 | pendente | `compose.yml`, healthchecks, boot integral e `docker compose up --build` ainda nao entregues |
-| 10 | parcial | suites das fases 0/1/2/3/4/6/7/8 existem e passam; ainda faltam testes das fases 9/12 |
-| 11 | parcial | documentacao principal ja acompanha o codigo, mas ainda nao e a documentacao final de stack pronta |
-| 12 | pendente | homologacao ponta a ponta com stack completa ainda depende de 9 |
+| 9 | concluida | `compose.yml` na raiz, espelho em `infra/compose/compose.yml`, gating por `trainer`, healthchecks de `api` e `web` e `docker compose up --build` validado localmente |
+| 10 | concluida | suites consolidadas, fluxo autenticado integrado e gate unico de entrega implementados e validados |
+| 11 | concluida | README, PRD, SDS, HOME, INDEX, estrategia de testes e trilha de troubleshooting foram consolidados e validados |
+| 12 | concluida | homologacao ponta a ponta executada sobre a stack Compose real, com persistencia confirmada apos reinicio |
 
 ### 0.3 Fatos Fechados por Pesquisa Oficial
 
@@ -123,9 +123,12 @@ Este plano parte dos artefatos reais hoje presentes no repositorio:
 - `frontend/src/pages/UploadPage.jsx`
 - `frontend/src/pages/CameraPage.jsx`
 - `frontend/src/pages/HistoryPage.jsx`
+- `frontend/src/pages/AnalysisDetailsPage.jsx`
 - `frontend/src/services/api.js`
+- `frontend/src/services/auth.js`
+- `frontend/src/services/analyses.js`
+- `frontend/src/services/reports.js`
 - `frontend/src/services/session.js`
-- `frontend/src/services/history.js`
 - `frontend/src/utils/labels.js`
 - `frontend/frontend-simple/index.html`
 - `frontend/frontend-simple/camera.html`
@@ -257,12 +260,12 @@ Estrutura recomendada para a implementacao final:
 │       │   ├── router.jsx
 │       │   └── providers.jsx
 │       ├── pages/
-│       │   ├── LandingPage.jsx
 │       │   ├── LoginPage.jsx
 │       │   ├── RegisterPage.jsx
 │       │   ├── OnboardingPage.jsx
 │       │   ├── DashboardPage.jsx
-│       │   ├── AnalyzePage.jsx
+│       │   ├── UploadPage.jsx
+│       │   ├── CameraPage.jsx
 │       │   ├── HistoryPage.jsx
 │       │   ├── AnalysisDetailsPage.jsx
 │       │   └── ProfilePage.jsx
@@ -392,12 +395,11 @@ tests/
 │       └── test_health_routes.py
 ├── frontend/
 │   ├── unit/
-│   │   ├── LandingPage.test.jsx
 │   │   ├── LoginPage.test.jsx
 │   │   ├── RegisterPage.test.jsx
 │   │   ├── OnboardingPage.test.jsx
 │   │   ├── DashboardPage.test.jsx
-│   │   ├── AnalyzePage.test.jsx
+│   │   ├── RouterContract.test.mjs
 │   │   ├── HistoryPage.test.jsx
 │   │   └── AnalysisDetailsPage.test.jsx
 │   └── integration/
@@ -564,20 +566,22 @@ Executar:
 | `backend/app/services/report_service.py` | regra de relatorio | 7 | unitario + integracao |
 | `backend/app/services/model_service.py` | inferencia/modelo | 6 | unitario + integracao |
 | `backend/app/services/file_storage_service.py` | storage de artefatos | 6 | unitario + integracao |
-| `frontend/src/pages/LandingPage.jsx` | nova index | 5 | unitario + integracao + E2E |
+| `frontend/src/app/router.jsx` | entrada publica, guards e navegacao | 5 | unitario + integracao + E2E |
 | `frontend/src/pages/LoginPage.jsx` | login | 5 | unitario + integracao + E2E |
 | `frontend/src/pages/RegisterPage.jsx` | cadastro | 5 | unitario + integracao + E2E |
 | `frontend/src/pages/OnboardingPage.jsx` | onboarding | 4/5 | unitario + integracao + E2E |
 | `frontend/src/pages/DashboardPage.jsx` | nova home | 4/5 | unitario + integracao + E2E |
-| `frontend/src/pages/AnalyzePage.jsx` | nova analise | 5/6 | unitario + integracao + E2E |
+| `frontend/src/pages/UploadPage.jsx` | nova analise por upload | 5/6 | unitario + integracao + E2E |
+| `frontend/src/pages/CameraPage.jsx` | nova analise por camera | 5/6 | unitario + integracao + E2E |
 | `frontend/src/pages/HistoryPage.jsx` | historico | 5/6 | unitario + integracao + E2E |
 | `frontend/src/pages/AnalysisDetailsPage.jsx` | detalhe | 5/6 | unitario + integracao + E2E |
 | `frontend/src/services/http.js` | cliente HTTP | 4/5 | unitario + integracao |
 | `frontend/src/services/auth.js` | sessao/auth client | 4/5 | unitario + integracao |
 | `frontend/src/services/analyses.js` | client de analises | 5/6 | unitario + integracao |
 | `frontend/src/services/reports.js` | client de relatorios | 5/7 | unitario + integracao |
-| `infra/compose/compose.yml` | orquestracao | 9 | smoke + E2E |
-| `infra/scripts/train_model.sh` | bootstrap de treino | 8 | smoke + integracao |
+| `compose.yml` | orquestracao raiz | 9 | smoke + E2E |
+| `infra/compose/compose.yml` | orquestracao espelhada | 9 | smoke + E2E |
+| `infra/scripts/train_model.py` | bootstrap de treino | 8 | smoke + integracao |
 | `backend/app/workers/training.py` | treino | 8 | unitario + smoke |
 | `scripts/validate_docs.py` | validacao documental | 11 | unitario/manual |
 
@@ -624,10 +628,9 @@ O projeto sera considerado pronto quando:
 
 Estado frente a essa definicao:
 
-- itens `1`, `3`, `5` e `6` estao parcialmente satisfeitos;
+- itens `1`, `3`, `5`, `6` e `7` estao satisfeitos localmente;
 - item `4` esta satisfeito apenas no runtime local/manual, nao no Compose;
-- item `7` esta satisfeito no runtime local atual, mas ainda nao homologado em stack Compose;
-- item `8` ainda depende das Fases 9, 10, 11 e 12 para fechamento global.
+- item `8` esta satisfeito localmente, mas ainda depende das Fases 9, 10, 11 e 12 para fechamento global em stack completa.
 
 ## 4. Fase 0 - Saneamento de Dominio e Baseline
 
@@ -705,6 +708,7 @@ Preparar o monorepo para backend, frontend, infraestrutura e scripts.
 
 #### Criar
 
+- `compose.yml`
 - `infra/compose/compose.yml`
 - `tests/backend/`
 - `tests/frontend/`
@@ -1008,7 +1012,7 @@ Status:
 
 - concluida
 - validada por `scripts/validate_phase04_onboarding.py` e `scripts/run_phase04_acceptance.py`
-- pendencia residual legitima: o frontend ainda nao migrou para roteamento formal e clients separados
+- pendencia residual legitima: a consolidacao visual e operacional do frontend agora depende da stack Compose e nao mais da estrutura SPA
 
 ## 9. Fase 5 - Frontend Oficial
 
@@ -1032,30 +1036,24 @@ Parceiro de frontend.
 8. Criar fluxo de expiracao/renovacao de token.
 9. Definir tratamento de estados de loading e erro.
 
-Execucao real ate aqui:
+Execucao real observada:
 
-- stack final de fato permanece React + Vite
-- paginas publicas de login e registro existem
-- dashboard minimo existe
-- onboarding existe
-- perfil existe
-- fluxo de upload, camera e historico local existe
-- estados basicos de loading e erro existem nas paginas atuais
-
-Nao concluido nesta fase:
-
-- roteamento SPA formal
-- separacao de `http.js`, `auth.js`, `analyses.js` e `reports.js`
-- pagina de detalhe da analise persistida
-- renovacao automatica de token
-- dockerizacao propria do frontend
-- consolidacao visual final da `index` publica e da `home` autenticada
+- stack final permanece React + Vite;
+- roteamento SPA formal entregue em `frontend/src/app/router.jsx`;
+- provider de auth e bootstrap autenticado entregues em `frontend/src/app/providers.jsx`;
+- paginas publicas de login e registro existem;
+- dashboard, onboarding e perfil consolidados;
+- paginas de upload, camera, historico e detalhe da analise entregues;
+- split minimo de `http.js`, `auth.js`, `analyses.js` e `reports.js` entregue;
+- renovacao automatica de token entregue no client HTTP;
+- Dockerfile proprio do frontend entregue;
+- estados de loading e erro distribuidos nas paginas principais.
 
 ### Arquivos Atuais a Absorver ou Aposentar
 
 #### Inspiracao funcional
 
-- `frontend/src/CameraCapture.jsx`
+- `frontend/src/components/CameraCapture.jsx`
 - `frontend/frontend-simple/camera.html`
 - `frontend/frontend-simple/upload.html`
 - `frontend/frontend-simple/history.html`
@@ -1068,12 +1066,12 @@ Nao concluido nesta fase:
 - `frontend/src/main.jsx`
 - `frontend/src/app/router.jsx`
 - `frontend/src/app/providers.jsx`
-- `frontend/src/pages/LandingPage.jsx`
 - `frontend/src/pages/LoginPage.jsx`
 - `frontend/src/pages/RegisterPage.jsx`
 - `frontend/src/pages/OnboardingPage.jsx`
 - `frontend/src/pages/DashboardPage.jsx`
-- `frontend/src/pages/AnalyzePage.jsx`
+- `frontend/src/pages/UploadPage.jsx`
+- `frontend/src/pages/CameraPage.jsx`
 - `frontend/src/pages/HistoryPage.jsx`
 - `frontend/src/pages/AnalysisDetailsPage.jsx`
 - `frontend/src/pages/ProfilePage.jsx`
@@ -1091,12 +1089,13 @@ Nao concluido nesta fase:
 
 ### Estrutura de Navegacao
 
-- `/`: nova index publica
+- `/`: entrada publica e rota de despacho
 - `/login`: login explicito
 - `/register`: cadastro explicito
 - `/onboarding`: tutorial de primeiro uso
 - `/dashboard`: nova home autenticada
-- `/analyze`: nova analise
+- `/upload`: nova analise por upload
+- `/camera`: nova analise por camera
 - `/history`: historico
 - `/history/:analysisId`: detalhe de analise
 - `/profile`: perfil
@@ -1123,9 +1122,9 @@ Nao concluido nesta fase:
 
 Status:
 
-- parcial
-- o frontend atual sustenta Fases 3 e 4, mas ainda nao pode ser marcado como SPA oficial final
-- a fase so fecha quando o parceiro consolidar roteamento, clients, detalhe, historico autenticado e Dockerfile proprio
+- concluida
+- validada por `scripts/validate_phase05_frontend.py` e `scripts/run_phase05_acceptance.py`
+- build local do frontend verde e `react-router-dom` instalado no runtime local
 
 ## 10. Fase 6 - Pipeline de Analise Persistida
 
@@ -1183,7 +1182,8 @@ Execucao real observada:
 - `backend/app/services/file_storage_service.py`
 - `backend/app/services/model_service.py`
 - `backend/app/db/models/analysis.py`
-- `frontend/src/pages/AnalyzePage.jsx`
+- `frontend/src/pages/UploadPage.jsx`
+- `frontend/src/pages/CameraPage.jsx`
 - `frontend/src/pages/AnalysisDetailsPage.jsx`
 - `frontend/src/services/analyses.js`
 
@@ -1391,7 +1391,7 @@ O que ainda falta para a fase fechar no alvo total:
 Status:
 
 - concluida localmente
-- ainda nao concluida no contexto de Compose, porque a Fase 9 nao foi entregue
+- concluida tambem no contexto de Compose
 
 ## 13. Fase 9 - Docker Compose Completo
 
@@ -1401,41 +1401,45 @@ Orquestrar a stack completa com um unico comando.
 
 ### Tarefas
 
-1. Criar `compose.yml` com `db`, `trainer`, `api`, `web` e opcionais.
-2. Adicionar volumes nomeados.
+1. Criar `compose.yml` com `trainer`, `api`, `web` e, se necessario, `db` opcional.
+2. Adicionar persistencia para `storage` e dataset.
 3. Adicionar healthchecks.
 4. Configurar `depends_on` com condicoes corretas.
 5. Adicionar `.env.example`.
 6. Garantir builds reproduziveis.
 
-Pontas abertas fechadas por inspeção do estado atual:
+Execucao real observada:
 
-- `infra/compose/compose.yml` ainda nao existe
-- `backend/Dockerfile` ainda nao foi revisado para a nova arquitetura no contexto desta entrega
-- `frontend/Dockerfile` ainda nao existe
-- `.env.example` ainda nao existe
-- `infra/scripts/wait_for_db.sh` ainda nao existe
-- `infra/scripts/bootstrap.sh` ainda nao existe
-
-Conclusao:
-
-- esta fase continua totalmente pendente no sentido funcional
-- ela e hoje o maior bloqueio para o objetivo `docker compose up --build`
+- `compose.yml` foi criado na raiz para cumprir o comando direto `docker compose up --build`;
+- `infra/compose/compose.yml` foi criado como espelho documental/estrutural da mesma stack;
+- `backend/Dockerfile` foi revisado para servir tanto `trainer` quanto `api`;
+- `frontend/Dockerfile` passou a buildar a SPA com `VITE_API_BASE_URL=/api`;
+- `frontend/nginx.conf` foi criado para fallback SPA e proxy `/api`;
+- `.env.example` foi criado com portas, segredo JWT, banco SQLite em volume e parametros de treino;
+- o runtime Compose atual fecha com SQLite persistido em `storage/ecovida.db`, sem `db` sidecar, porque a camada de servicos ainda e nativamente SQLite.
 
 ### Arquivos a Criar ou Refatorar
 
+- `compose.yml`
 - `infra/compose/compose.yml`
 - `backend/Dockerfile`
 - `frontend/Dockerfile`
+- `frontend/nginx.conf`
 - `.env.example`
-- `infra/scripts/wait_for_db.sh`
-- `infra/scripts/bootstrap.sh`
+- `.dockerignore`
+- `scripts/validate_phase09_compose.py`
+- `scripts/run_phase09_acceptance.py`
+- `tests/backend/integration/test_phase09_compose.py`
+- `tests/e2e/test_phase09_acceptance.py`
+- `tests/smoke/test_phase09_smoke.py`
+- `tests/smoke/test_compose_boot.py`
 
 ### Dependencias Entre Servicos
 
-- `db` deve estar saudavel antes de migracoes e API
 - `trainer` deve terminar com sucesso antes da API pronta
-- `web` depende de `api`
+- `api` depende de `trainer` via `service_completed_successfully`
+- `web` depende de `api` saudavel via `service_healthy`
+- `storage` e dataset devem estar acessiveis por bind/volume para reaproveitar artefatos e persistencia
 
 ### Entregaveis
 
@@ -1446,7 +1450,6 @@ Conclusao:
 
 - `docker compose up --build` em ambiente limpo;
 - verificacao da ordem de boot;
-- verificacao de readiness do banco;
 - verificacao da liberacao da API apenas apos treino;
 - smoke test do compose completo;
 - teste de integracao do bootstrap operacional;
@@ -1455,8 +1458,8 @@ Conclusao:
 
 Status:
 
-- pendente
-- depende diretamente da consolidacao de Fases 6 e 7 para ter valor de produto completo
+- concluida e aceita localmente
+- validada por `scripts/validate_phase09_compose.py`, `scripts/run_phase09_acceptance.py` e smoke real via `docker compose up -d --build`
 
 ## 14. Fase 10 - Testes Automatizados
 
@@ -1480,17 +1483,12 @@ Estabelecer cobertura minima confiavel.
 
 Execucao real observada:
 
-- testes unitarios, integracao, E2E e smoke ja existem para Fases 0, 1, 2, 3, 4 e 8
-- `python3 -m unittest discover -s tests -p 'test_*.py' -v` ja cobre 74 testes locais no estado atual
+- testes unitarios, integracao, E2E e smoke ja existem para Fases 0 a 9
+- `python3 -m unittest discover -s tests -p 'test_*.py' -v` cobre a suite consolidada do repositorio
 - `frontend/package.json` ja expõe `npm run test:unit`
 - `frontend` ja builda localmente com `npm run build`
-
-O que ainda falta:
-
-- testes das futuras rotas de analise e relatorio
-- testes frontend de rotas reais da SPA final
-- smoke operacional de Compose completo
-- E2E de stack integral com boot automatizado
+- `tests/backend/integration/test_authenticated_main_flow.py` passou a validar o fluxo principal autenticado de produto
+- `scripts/run_quality_gate.py` passou a consolidar a execucao de validadores, suite Python, unitarios do frontend e build do frontend
 
 ### Estrutura de Arquivos de Teste
 
@@ -1520,7 +1518,7 @@ O que ainda falta:
 ### Entregaveis
 
 - suites de teste por camada;
-- comando(s) padronizados de execucao.
+- comando padronizado de execucao em `scripts/run_quality_gate.py`.
 
 ### Testes e Validacao
 
@@ -1530,8 +1528,8 @@ O que ainda falta:
 
 Status:
 
-- parcial
-- a cultura de teste ja esta implantada; a fase fecha quando as fases pendentes tambem trouxerem suas suites
+- concluida e aceita localmente
+- a ampliacao futura de cobertura vira como manutencao continua das fases 11 e 12, nao como pendencia da fase
 
 ## 15. Fase 11 - Documentacao Final
 
@@ -1550,15 +1548,13 @@ Fechar o ciclo entre implementacao e contexto.
 
 Execucao real observada:
 
-- `README.md`, `docs/HOME.md`, `docs/INDEX.md`, `PRD.md`, `SDS.md` e este plano ja acompanham a implementacao
-- `scripts/validate_docs.py` esta em uso ativo e verde
-- relatorios de fase existem de `phase-00.md` a `phase-12.md`
-
-O que ainda falta:
-
-- documentacao final de Compose e bootstrap integral
-- troubleshooting final de stack completa
-- consolidacao da arquitetura final depois das Fases 6, 7 e 9
+- `README.md` passou a consolidar execucao local, Compose, gate, operacao assistida e troubleshooting
+- `docs/HOME.md` e `docs/INDEX.md` passaram a refletir o estado aceito das fases 0 a 11
+- `PRD.md` e `SDS.md` foram corrigidos para remover contradicoes com o runtime atual
+- `docs/TEST_STRATEGY.md` passou a incluir a trilha documental final
+- `scripts/validate_phase11_docs.py` e `scripts/run_phase11_acceptance.py` foram adicionados
+- `scripts/run_quality_gate.py` passou a incluir os passos da fase 11
+- `docs/reports/phase-11.md` foi preenchido com as evidencias desta rodada
 
 ### Arquivos Documentais a Fechar
 
@@ -1583,12 +1579,13 @@ O que ainda falta:
 - executar script de validacao documental;
 - revisar links, comandos e premissas;
 - validar coerencia entre documento e testes existentes;
+- executar a validacao estrutural da fase 11;
 - relatorio `docs/reports/phase-11.md`.
 
 Status:
 
-- parcial
-- suficiente para desenvolvimento atual, ainda nao suficiente para declarar documentacao final de produto pronto
+- concluida e aceita localmente
+- consolidada como base documental final do projeto homologado localmente
 
 ## 16. Fase 12 - Homologacao Final
 
@@ -1612,7 +1609,7 @@ Dependencias reais para a homologacao final:
 
 - Fase 7 concluida
 - Fase 9 concluida
-- Fase 10 consolidada
+- Fase 10 concluida
 - Fase 11 consolidada
 
 ### Entregaveis
@@ -1630,8 +1627,8 @@ Dependencias reais para a homologacao final:
 
 Status:
 
-- pendente
-- nao pode ser antecipada sem persistencia real de analises, relatorios e Compose completo
+- concluida e aceita localmente
+- executada com stack Compose real, fluxo HTTP completo e verificacao de persistencia apos reinicio
 
 ## 17. Matriz de Dependencias
 
@@ -1646,10 +1643,9 @@ Status:
 
 Dependencia pratica consolidada no estado atual:
 
-- o proximo passo de maior retorno tecnico e Fase 9
-- Fase 9 deve vir imediatamente depois das Fases 6 e 7 ja entregues
-- Fase 5 pode continuar em paralelo no frontend, agora com contrato de relatorio estavel
-- Fase 5 pode seguir com o parceiro sem bloquear backend, desde que consuma contratos ja estabilizados
+- a stack Compose deixou de ser bloqueio estrutural
+- o fechamento agora se concentra em validacao consolidada, documentacao operacional final e homologacao
+- as proximas fases de maior retorno tecnico sao 11 e 12
 
 ## 17.0 Matriz de Dependencias por Camada
 
@@ -1716,7 +1712,7 @@ Estado atual da camada de dados:
 ### Infra
 
 - `GET /health`
-- `GET /ready`
+- `GET /ready` opcional, se o readiness separado for introduzido na homologacao final
 
 ## 17.2 Sequencia de Comunicacao da Nova Index para a Nova Home
 
@@ -1732,7 +1728,7 @@ Estado atual da camada de dados:
 
 Estado atual dessa sequencia:
 
-- etapas `2`, `3`, `4`, `5`, `6`, `7`, `8` e `9` ja existem de forma funcional, embora ainda sem roteamento formal SPA alvo
+- etapas `2`, `3`, `4`, `5`, `6`, `7`, `8` e `9` ja existem de forma funcional no frontend oficial atual
 
 ## 17.4 Mapa de Arquivos por Endpoint
 
@@ -1797,7 +1793,7 @@ Estado atual dessa sequencia:
 
 ## 17.3 Sequencia de Comunicacao da Analise
 
-1. Usuario entra em `/analyze`.
+1. Usuario entra em `/upload` ou `/camera`.
 2. Envia imagem via `POST /analyses`.
 3. Backend processa, persiste e retorna identificador.
 4. Frontend abre `/history/:analysisId`.
@@ -1806,8 +1802,8 @@ Estado atual dessa sequencia:
 
 Estado atual dessa sequencia:
 
-- hoje existe apenas `POST /detect` como fluxo nao persistido
-- esta sequencia continua como backlog direto de Fases 6 e 7
+- a sequencia ja existe de forma funcional no frontend oficial atual
+- a pendencia restante saiu da UX e foi para a homologacao final das Fases 10, 11 e 12
 
 ## 18. Requisitos de Relatorio por Fase
 

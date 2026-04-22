@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { createAnalysis } from '../services/api';
+import { createAnalysis } from '../services/analyses.js';
 import ResultSummary from './ResultSummary';
 
 export default function CameraCapture() {

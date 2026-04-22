@@ -8,6 +8,7 @@ import {
   useNavigate,
 } from 'react-router-dom';
 import AppShell from '../components/AppShell';
+import AnalysisDetailsPage from '../pages/AnalysisDetailsPage';
 import CameraPage from '../pages/CameraPage';
 import DashboardPage from '../pages/DashboardPage';
 import HistoryPage from '../pages/HistoryPage';
@@ -147,6 +148,7 @@ export function AppRouter() {
               <Route path="/upload" element={<UploadPage />} />
               <Route path="/camera" element={<CameraPage />} />
               <Route path="/history" element={<HistoryPage />} />
+              <Route path="/history/:analysisId" element={<AnalysisDetailsPage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Route>
           </Route>

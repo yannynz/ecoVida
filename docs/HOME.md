@@ -15,7 +15,7 @@ O repositorio possui tres camadas principais em paralelo:
 
 - uma baseline web estatica/Flask em `legacy/flask-web/` com `index.html`, `home.html`, `telaCadastro.html`, `upload.html`, `app.py`, `database.py` e `usuarios.db`;
 - um backend FastAPI em `backend/app/*`, hoje com inferencia, migracoes SQLite, JWT, refresh token e `auth/me`;
-- dois frontends em `frontend/`, sendo um React/Vite em evolucao e um HTML/JS de referencia.
+- dois frontends em `frontend/`, sendo um React/Vite oficial atual e um HTML/JS mantido como referencia.
 
 Referencias:
 
@@ -29,7 +29,7 @@ Referencias:
 - `backend/app/db/session.py:11-155`
 - `backend/app/services/auth_service.py:75-283`
 - `backend/migrations/versions/0001_initial_schema.sql:1-62`
-- `frontend/src/CameraCapture.jsx:3-61`
+- `frontend/src/components/CameraCapture.jsx:1-100`
 - `frontend/frontend-simple/camera.html:24-124`
 
 ## O Projeto Alvo
@@ -55,10 +55,14 @@ Estado atual da execucao:
 - Fase 2 concluida e validada;
 - Fase 3 concluida e validada no backend e na sessao minima do frontend;
 - Fase 4 concluida e validada com onboarding, dashboard e perfil;
+- Fase 5 concluida e validada com SPA oficial, roteamento, detalhe da analise e Dockerfile proprio do frontend;
 - Fase 6 concluida e validada com analise persistida e historico autenticado;
 - Fase 7 concluida e validada com relatorio PDF autenticado por analise;
 - Fase 8 concluida e validada com dataset materializado e treino inicial controlado;
-- Compose total e homologacao operacional seguem para fases posteriores.
+- Fase 9 concluida e validada com Compose raiz, `trainer`, `api`, `web`, healthchecks e boot integral.
+- Fase 10 concluida e validada com gate consolidado de testes e fluxo autenticado integrado.
+- Fase 11 concluida e validada com documentacao operacional final, troubleshooting e aceite documental proprio.
+- Fase 12 concluida e validada com homologacao ponta a ponta sobre a stack Compose real.
 
 Referencias:
 
@@ -88,7 +92,7 @@ Referencias:
 
 ### Direcao Alvo
 
-- a nova `index` publica deve ser a porta de autenticacao e apresentacao do produto;
+- a nova `index` publica atua como porta de despacho, encaminhando o visitante para `/login` e o usuario autenticado para onboarding ou dashboard;
 - a nova `home` autenticada deve equivaler ao dashboard do usuario;
 - ambas precisam ser absorvidas pelo frontend oficial, nao mantidas como paginas soltas na raiz.
 
@@ -102,4 +106,4 @@ python3 scripts/validate_docs.py
 
 ## Risco Principal Atual
 
-O maior risco funcional do repositorio hoje saiu do dominio do dataset e entrou no fechamento operacional do produto: analises persistidas e relatorios PDF autenticados ja existem, mas Compose integral, stack completa de boot e homologacao final ainda dependem das fases seguintes. A trilha desta decisao esta em `docs/DATASET_REMEDIATION.md`, `datasets/README.md` e `IMPLEMENTATION_PLAN.md`.
+O maior risco que resta deixou de ser funcional e passou a ser de evolucao futura: o MVP tecnico completo ja foi homologado localmente, incluindo Compose, auth, onboarding, analises persistidas, relatorios PDF autenticados, gate consolidado e documentacao final. Os pontos remanescentes agora sao melhorias incrementais, como endurecimento de CORS por ambiente, otimizacao do primeiro boot e eventual ampliacao adicional do dataset curado. A trilha desta decisao esta em `README.md`, `docs/DATASET_REMEDIATION.md`, `datasets/README.md` e `IMPLEMENTATION_PLAN.md`.

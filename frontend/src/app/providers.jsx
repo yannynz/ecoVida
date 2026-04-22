@@ -7,7 +7,7 @@ import {
   getMyProfile,
   loadSession,
   logoutUser,
-} from '../services/api';
+} from '../services/auth.js';
 
 const AuthContext = createContext(null);
 

@@ -37,6 +37,9 @@ datasets/archived/invalid-local-v0/labels/**
 storage/models/**
 storage/training-runs/**
 storage/ultralytics/**
+storage/uploads/**
+storage/annotated/**
+storage/reports/**
 !datasets/raw/.gitkeep
 !datasets/processed/ecovida-material-v1/images/train/.gitkeep
 !datasets/processed/ecovida-material-v1/images/val/.gitkeep
@@ -45,6 +48,9 @@ storage/ultralytics/**
 !datasets/processed/ecovida-material-v1/labels/val/.gitkeep
 !datasets/processed/ecovida-material-v1/labels/test/.gitkeep
 !datasets/archived/invalid-local-v0/README.md
+!storage/uploads/.gitkeep
+!storage/annotated/.gitkeep
+!storage/reports/.gitkeep
 
 # Logs
 *.log

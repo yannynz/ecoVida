@@ -445,6 +445,32 @@ input {
   margin: 8px 0 12px;
 }
 
+.history-item div:last-child {
+  display: grid;
+  gap: 8px;
+}
+
+.detail-meta {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.detail-meta p {
+  margin: 0;
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.detection-list h3 {
+  margin-bottom: 10px;
+}
+
 @media (max-width: 850px) {
   .app-header {
     grid-template-columns: 1fr;

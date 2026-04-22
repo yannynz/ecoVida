@@ -43,16 +43,16 @@ O modelo continua sendo carregado no startup por `Detector(model_path=model_path
 
 ### 2.2 Frontends Atuais
 
-- Frontend React/Vite em evolucao: `frontend/index.html`, `frontend/src/main.jsx`, `frontend/src/App.jsx`, `frontend/src/pages/*`, `frontend/src/components/*`, `frontend/src/services/*`.
+- Frontend React/Vite oficial atual: `frontend/index.html`, `frontend/src/main.jsx`, `frontend/src/App.jsx`, `frontend/src/pages/*`, `frontend/src/components/*`, `frontend/src/services/*`.
 - Frontend simples legado/prototipo: `frontend/frontend-simple/*`.
 
-O frontend React ja possui build real e paginas funcionais de login, cadastro, home, onboarding, perfil, upload, camera e history (`frontend/package.json:14-19`, `frontend/src/App.jsx:9-55`), e agora ja salva sessao minima com tokens (`frontend/src/services/session.js:1-81`), mas ainda nao possui roteamento formal nem split final de clients.
+O frontend React ja possui build real, roteamento formal, provider de autenticacao, refresh automatico de token, detalhe de analise, download de relatorio e Dockerfile proprio (`frontend/package.json:14-19`, `frontend/src/app/router.jsx`, `frontend/src/app/providers.jsx`, `frontend/src/services/http.js`, `frontend/src/pages/AnalysisDetailsPage.jsx`, `frontend/Dockerfile`).
 
 Atualizacao da baseline:
 
 - onboarding e perfil ja foram acoplados ao frontend atual;
 - upload, camera e historico atual ja consomem analises persistidas via backend;
-- o frontend ainda nao possui roteamento formal nem split final de clients.
+- o frontend oficial atual ja substituiu a navegacao por estado local e o historico em `localStorage` como runtime principal.
 
 ### 2.3 Persistencia Atual
 
@@ -92,7 +92,7 @@ Referencia:
 
 ### 3.1 Produto e codigo estao desalinhados
 
-O PRD anterior passou a listar login e persistencia como se ja existissem, mas isso nao existe no codigo atual.
+Esse desalinhamento existiu nas rodadas iniciais, mas foi reduzido ao longo das fases 2 a 11. Hoje auth, onboarding, analises, relatorios, Compose e gate consolidado ja existem no codigo; a principal lacuna restante e a homologacao final da stack.
 
 ### 3.2 Duas UIs concorrentes
 
@@ -113,9 +113,9 @@ A taxonomia final do produto agora e de quatro classes fixas:
 - `vidro`
 - `metal`
 
-### 3.5 Empacotamento insuficiente
+### 3.5 Empacotamento agora operacional, mas ainda pesado
 
-O `backend/Dockerfile:1-17` containeriza apenas a API atual e nao resolve a stack completa pedida.
+O empacotamento deixou de ser uma lacuna estrutural: `compose.yml`, `backend/Dockerfile`, `frontend/Dockerfile` e `frontend/nginx.conf` ja sobem a stack local completa com `trainer`, `api` e `web`. O risco remanescente e operacional, nao funcional: o primeiro boot e pesado por causa da stack `ultralytics/torch`.
 
 ## 4. Arquitetura Alvo
 
@@ -125,7 +125,7 @@ Arquitetura alvo proposta:
 
 1. Frontend SPA independente com nova `index` publica e nova `home` autenticada.
 2. API FastAPI modular.
-3. PostgreSQL para persistencia transacional.
+3. SQLite persistido no runtime atual e PostgreSQL como evolucao transacional futura.
 4. Servico de treino one-shot.
 5. Volumes compartilhados para artefatos do modelo e arquivos gerados.
 6. Docker Compose como orquestrador unico.
@@ -154,10 +154,9 @@ O que ja foi executado no codigo:
 - endpoints `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout` e `GET /auth/me` em `backend/app/main.py`;
 - sessao local minima do frontend em `frontend/src/services/session.js`.
 
-Limitacoes remanescentes apos a fase 3, posteriormente reduzidas nas fases 4, 6 e 7:
+Limitacoes remanescentes apos a fase 3, posteriormente reduzidas nas fases 4, 5, 6 e 7:
 
-- o frontend ainda nao tem roteamento autenticado formal;
-- a consolidacao final da experiencia autenticada segue dependente da Fase 5.
+- a consolidacao operacional final da experiencia autenticada foi fechada nas Fases 9 a 12, restando apenas evolucoes incrementais fora do MVP tecnico local.
 
 ## 4.4 Divisao de Execucao do Projeto
 
@@ -187,12 +186,6 @@ Responsavel por:
 
 ## 4.2 Servicos Compose Propostos
 
-### `db`
-
-- PostgreSQL
-- volume persistente
-- healthcheck
-
 ### `trainer`
 
 - container one-shot
@@ -203,25 +196,26 @@ Responsavel por:
 ### `api`
 
 - FastAPI
-- depende de `db` saudavel
 - depende de `trainer` concluido com sucesso
-- executa migracoes ou depende de servico `migrate`
+- executa bootstrap de migracoes SQLite no startup
+- persiste dados em `storage/ecovida.db` no runtime Compose atual
 
 ### `web`
 
 - frontend SPA independente
 - build proprio
 - comunica com `api`
+- pode usar proxy `/api` para evitar CORS no runtime containerizado
 
-### `migrate` opcional
+### `db` opcional
 
-- aplica migracoes de banco antes da API
+- volta ao desenho quando a persistencia transacional migrar de SQLite para PostgreSQL dedicado
 
 ## 4.3 Orquestracao
 
 A dependencia entre servicos deve seguir a capacidade do Compose de aguardar:
 
-- `service_healthy` para banco;
+- `service_healthy` para API e web;
 - `service_completed_successfully` para o treino inicial.
 
 Referencia oficial: https://docs.docker.com/compose/how-tos/startup-order/
@@ -321,7 +315,7 @@ Base de referencia para o padrao JWT:
 ### Infra
 
 - `GET /health`
-- `GET /ready`
+- `GET /ready` opcional, se a stack ganhar readiness separado no fechamento final
 
 ## 5.5 Comunicacao Entre Frontend e Backend
 
@@ -509,7 +503,8 @@ Inspiracao util do projeto `firebase-web` consultado:
 - `/register`
 - `/onboarding`
 - `/dashboard`
-- `/analyze`
+- `/upload`
+- `/camera`
 - `/history`
 - `/history/:analysisId`
 - `/profile`
@@ -641,7 +636,7 @@ O primeiro boot pode ser demorado. Isso deve ficar explicito na documentacao de 
 
 - um unico `docker-compose.yml` ou `compose.yml`;
 - builds reproduziveis;
-- volumes nomeados;
+- binds ou volumes persistentes para `storage` e dataset;
 - variaveis por `.env`;
 - healthchecks;
 - dependencia correta entre servicos.
@@ -658,17 +653,23 @@ Base documental:
 
 ## 10.3 Healthchecks
 
-### Banco
-
-Usar mecanismo equivalente a `pg_isready`.
-
 ### API
 
-Expor `/health` e `/ready`.
+- Expor `/health`.
+- No runtime atual, o endpoint de health e suficiente para readiness da Compose local.
 
 ### Web
 
-Checagem HTTP simples na porta exposta.
+Checagem HTTP simples na raiz, com fallback SPA e proxy `/api`.
+
+## 10.4 Estado Operacional Atual
+
+No estado local validado ate a Fase 11:
+
+- `trainer` executa o gate de treino inicial e encerra com sucesso quando o artefato esperado existe;
+- `api` sobe depois de `trainer` com `DATABASE_URL` apontando para `storage/ecovida.db`;
+- `web` serve a SPA por Nginx e encaminha `/api` para `api:8000`;
+- o primeiro boot pode ser demorado por causa da instalacao das dependencias de ML.
 
 ## 11. Testes e Validacao
 
@@ -706,6 +707,8 @@ Nada deve ser marcado como validado sem evidencias rastreaveis de:
 - smoke test com Compose;
 - validacao de ordem de boot;
 - validacao do treino inicial;
+- gate consolidado via `scripts/run_quality_gate.py`;
+- validacao documental final via `scripts/validate_phase11_docs.py`.
 - validacao de migracoes;
 - validacao de upload autenticado.
 
@@ -809,7 +812,7 @@ Imagens anotadas e PDFs podem aumentar consumo de disco.
 - `frontend/package.json:1-18`
 - `frontend/src/App.jsx:9-45`
 - `frontend/src/services/api.js:1-48`
-- `frontend/src/CameraCapture.jsx:3-61`
+- `frontend/src/components/CameraCapture.jsx:1-100`
 - `frontend/frontend-simple/history.html:20-86`
 - `frontend/frontend-simple/js/api.js:23-45`
 - `data.yaml`
