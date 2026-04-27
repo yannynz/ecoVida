@@ -79,3 +79,40 @@ Nao aplicavel diretamente, salvo atualizacao documental de contratos.
 ## Decisao de Aceite
 
 Aceita localmente.
+
+## Complemento de Apresentacao - 2026-04-27
+
+Contexto:
+
+- o projeto precisava de um material direto para TCC, com roteiro de apresentacao, modo de uso, casos de uso, imagens demonstrativas e referencias;
+- tambem era necessario manter imagens de apresentacao fora de `datasets/` para evitar confusao com o dataset bruto e facilitar commit no GitHub.
+
+Correcao aplicada:
+
+- criado `docs/PRESENTATION_GUIDE.md` com roteiro completo de apresentacao, arquitetura, fluxo de uso, casos de uso, limitacoes, testes, imagens recomendadas e referencias;
+- criada a pasta `presentation/images/` com imagens leves e versionaveis para demonstracao ao vivo;
+- atualizado `docs/INDEX.md` para referenciar o guia de apresentacao;
+- atualizado `.gitignore` para manter datasets, runs e artefatos locais fora do Git, liberando apenas `storage/models/ecovida-material-v1/weights/best.pt` como modelo treinado versionavel.
+
+Imagens finais de apresentacao:
+
+- `presentation/images/01-plastico-howa.jpg`: `plastico`;
+- `presentation/images/02-metal-lata-amassada-howa.jpg`: `metal`;
+- `presentation/images/03-lixo-geral-saco.jpeg`: `lixo_geral`;
+- `presentation/images/04-lixo-geral-rua.jpg`: `lixo_geral`;
+- `presentation/images/05-negativo-sem-lixo.jpg`: sem deteccao.
+
+Resultado de validacao:
+
+- total: 5 imagens;
+- detectadas: 4;
+- vazias: 1;
+- ilegiveis: 0;
+- falhas obrigatorias: 0;
+- classes detectadas: `plastico=1`, `metal=1`, `lixo_geral=2`.
+
+Testes executados:
+
+- `python3 -m unittest tests/backend/unit/test_model_service.py -v`;
+- `python3 scripts/validate_docs.py`;
+- `docker exec ecovida-api-1 python /app/scripts/validate_inference_images.py --images-dir /tmp/presentation-images --must-detect 01-plastico-howa.jpg --must-detect 02-metal-lata-amassada-howa.jpg --must-detect 03-lixo-geral-saco.jpeg --must-detect 04-lixo-geral-rua.jpg --out /app/storage/manual-probes/presentation-images-validation.json`.

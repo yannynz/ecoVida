@@ -3,6 +3,7 @@
 ## Documentos Centrais
 
 - `docs/HOME.md`: resumo e entrada principal
+- `docs/PRESENTATION_GUIDE.md`: roteiro completo para apresentacao/TCC e demonstracao
 - `docs/FRONTEND_PARTNER_GUIDE.md`: handoff do parceiro de frontend
 - `docs/PHASE0_DECISIONS.md`: decisoes fechadas da fase 0
 - `docs/DATASET_REMEDIATION.md`: diagnostico e correcao do dataset

@@ -31,22 +31,29 @@ backend/models/
 backend/app/yolov8n.pt
 
 # Heavy Datasets
-datasets/raw/
-datasets/extracted/
-datasets/processed/
-datasets/archived/
+datasets/raw/**
+datasets/extracted/*
+datasets/processed/**
+datasets/archived/*
 !datasets/raw/.gitkeep
-!datasets/processed/**/.gitkeep
-!datasets/archived/**/.gitkeep
+!datasets/archived/
+!datasets/archived/invalid-local-v0/
+datasets/archived/invalid-local-v0/*
 !datasets/archived/invalid-local-v0/README.md
 
 # Storage
-storage/models/
+storage/models/*
+!storage/models/ecovida-material-v1/
+storage/models/ecovida-material-v1/*
+!storage/models/ecovida-material-v1/weights/
+storage/models/ecovida-material-v1/weights/*
+!storage/models/ecovida-material-v1/weights/best.pt
 storage/training-runs/
 storage/ultralytics/
-storage/uploads/
-storage/annotated/
-storage/reports/
+storage/uploads/*
+storage/annotated/*
+storage/reports/*
+storage/manual-probes/
 !storage/uploads/.gitkeep
 !storage/annotated/.gitkeep
 !storage/reports/.gitkeep

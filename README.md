@@ -100,6 +100,7 @@ Documentos principais para aprofundamento:
 
 - `docs/HOME.md`
 - `docs/INDEX.md`
+- `docs/PRESENTATION_GUIDE.md`
 - `PRD.md`
 - `SDS.md`
 - `IMPLEMENTATION_PLAN.md`
